@@ -1,0 +1,192 @@
+{
+  "raw_trade_file": "C:\\Dateien\\Workspace\\UCSD\\Recommender_Systems\\recommender-systems-assignment-2\\Data\\raw\\hs92_country_product_year_4.csv",
+  "country_pair_file": "C:\\Dateien\\Workspace\\UCSD\\Recommender_Systems\\recommender-systems-assignment-2\\Data\\raw\\hs92_country_country_year.csv",
+  "bilateral_file_pattern": "hs92_country_country_product_year_6_*.csv",
+  "raw_product_file": "C:\\Dateien\\Workspace\\UCSD\\Recommender_Systems\\recommender-systems-assignment-2\\Data\\reference\\hs92_atlas_classification.csv",
+  "country_metadata_file": "C:\\Dateien\\Workspace\\UCSD\\Recommender_Systems\\recommender-systems-assignment-2\\Data\\reference\\country_metadata.csv",
+  "task1_country_scope": "all",
+  "processed_panel_file": "C:\\Dateien\\Workspace\\UCSD\\Recommender_Systems\\recommender-systems-assignment-2\\Data\\processed\\rca_panel_hs92_4digit_v2.npz",
+  "all_countries_panel_file": "C:\\Dateien\\Workspace\\UCSD\\Recommender_Systems\\recommender-systems-assignment-2\\Data\\processed\\rca_panel_hs92_4digit_all_countries_v1.npz",
+  "product_group_flows_file": "C:\\Dateien\\Workspace\\UCSD\\Recommender_Systems\\recommender-systems-assignment-2\\Data\\processed\\product_group_flows.csv",
+  "results_directory": "C:\\Dateien\\Workspace\\UCSD\\Recommender_Systems\\recommender-systems-assignment-2\\Data\\results",
+  "external_data_directory": "C:\\Dateien\\Workspace\\UCSD\\Recommender_Systems\\recommender-systems-assignment-2\\Data\\raw\\external",
+  "external_signals_file": "C:\\Dateien\\Workspace\\UCSD\\Recommender_Systems\\recommender-systems-assignment-2\\Data\\processed\\external_signals_v4.npz",
+  "use_external_signals": true,
+  "external_direction_forcing": "validate",
+  "first_panel_year": 1995,
+  "last_panel_year": 2024,
+  "horizon_years": 3,
+  "persistence_years": 2,
+  "task1_success_rca_threshold": 2.0,
+  "validation_label_years": [
+    2013,
+    2014
+  ],
+  "test_label_years": [
+    2017,
+    2018,
+    2019
+  ],
+  "last_walk_forward_label_year": 2024,
+  "headline_update_policy": "refit",
+  "minimum_saved_probability": 0.01,
+  "task1_level_rule": "auto",
+  "task3_level_rule": "auto",
+  "first_level_evaluation_year": 2005,
+  "minimum_average_country_exports_usd": 1000000000.0,
+  "minimum_new_export_value_usd": 1000000.0,
+  "combiner_regularization_strength": 1.0,
+  "combiner_regularization_strengths": [
+    0.01,
+    0.1,
+    1.0
+  ],
+  "bpr_regularization_strengths": [
+    0.0001,
+    0.001,
+    0.01
+  ],
+  "transformer_regularization_grid": [
+    [
+      0.1,
+      0.0001
+    ],
+    [
+      0.3,
+      0.01
+    ]
+  ],
+  "top_k": 10,
+  "use_literature_signals": true,
+  "use_export_basket_trees": true,
+  "basket_tree_fold_count": 3,
+  "basket_tree_related_product_count": 40,
+  "basket_tree_round_count": 60,
+  "basket_tree_worker_count": null,
+  "task1_selection_metric": "mean_row_average_precision",
+  "task3_selection_metric": "global_average_precision",
+  "ensemble_weight_step": 0.1,
+  "minimum_validation_positives_for_weight_search": 300,
+  "product_groups": {
+    "crude_oil": [
+      "2709"
+    ],
+    "lng": [
+      "271111"
+    ],
+    "wheat": [
+      "1001"
+    ],
+    "potash_fertilizer": [
+      "3104"
+    ],
+    "integrated_circuits": [
+      "8542"
+    ]
+  },
+  "link_definition": "either_share",
+  "link_share": 0.02,
+  "link_share_choices": [
+    0.01,
+    0.02,
+    0.05
+  ],
+  "link_floor_usd": 1000000.0,
+  "link_floor_choices_usd": [
+    1000000.0,
+    2000000.0,
+    5000000.0,
+    10000000.0
+  ],
+  "minimum_validation_links_for_floor": 50,
+  "task3_decision_beta": 0.5,
+  "task3_minimum_validation_predictions": 10,
+  "task3_minimum_precision": null,
+  "precision_confidence_z": 1.0,
+  "task3_decision_mode": "budget",
+  "task3_prediction_budget_share": 1.0,
+  "task3_ensemble_agreement_weight": 0.5,
+  "use_all_countries_for_links": true,
+  "use_pooled_link_model": true,
+  "pooled_training_product_groups": {
+    "pipeline_gas": [
+      "271121"
+    ],
+    "coal": [
+      "2701"
+    ],
+    "refined_petroleum": [
+      "2710"
+    ],
+    "iron_ore": [
+      "2601"
+    ],
+    "copper_ore": [
+      "2603"
+    ],
+    "refined_copper": [
+      "7403"
+    ],
+    "aluminium": [
+      "7601"
+    ],
+    "maize": [
+      "1005"
+    ],
+    "rice": [
+      "1006"
+    ],
+    "barley": [
+      "1003"
+    ],
+    "soybeans": [
+      "1201"
+    ],
+    "palm_oil": [
+      "1511"
+    ],
+    "sugar": [
+      "1701"
+    ],
+    "coffee": [
+      "0901"
+    ],
+    "poultry_meat": [
+      "0207"
+    ],
+    "nitrogen_fertilizer": [
+      "3102"
+    ],
+    "phosphate_fertilizer": [
+      "3103"
+    ],
+    "mixed_fertilizer": [
+      "3105"
+    ],
+    "ammonia": [
+      "2814"
+    ],
+    "ethylene_polymers": [
+      "3901"
+    ],
+    "semiconductor_devices": [
+      "8541"
+    ],
+    "computers": [
+      "8471"
+    ],
+    "telephone_equipment": [
+      "8517"
+    ],
+    "medicaments": [
+      "3004"
+    ],
+    "cars": [
+      "8703"
+    ]
+  },
+  "pooled_negative_sample_rate": 0.05,
+  "link_bpr_factor_count": 16,
+  "top_k_overall_links": 30,
+  "device": "auto"
+}

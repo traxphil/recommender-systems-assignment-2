@@ -1,0 +1,35 @@
+signal,label,source,level,coverage
+log_gdp,GDP (log),CEPII Gravity,country,0.9033492822966507
+log_gdp_per_capita,GDP per capita (log),CEPII Gravity,country,0.9033492822966507
+log_population,Population (log),CEPII Gravity,country,0.9580542264752792
+wto_member,WTO member,CEPII Gravity,country,0.9940988835725678
+eu_member,EU member,CEPII Gravity,country,0.9940988835725678
+uncertainty,World Uncertainty Index,WUI,country,0.6698564593301436
+uncertainty_change_3y,Change in uncertainty over 3 years,WUI,country,0.6028708133971292
+trade_uncertainty,World Trade Uncertainty Index,WUI,country,0.6475279106858054
+trade_uncertainty_change_3y,Change in trade uncertainty over 3 years,WUI,country,0.580542264752791
+sanctions_faced,Countries sanctioning it (log),Global Sanctions Data Base,country,1.0
+trade_sanctions_faced,Countries with trade sanctions on it (log),Global Sanctions Data Base,country,1.0
+import_restrictions_faced,Countries restricting imports from it (log),Global Sanctions Data Base,country,1.0
+complete_import_bans_faced,Countries banning all imports from it (log),Global Sanctions Data Base,country,1.0
+financial_sanctions_faced,Countries with financial sanctions on it (log),Global Sanctions Data Base,country,1.0
+sanctions_imposed,Countries it sanctions (log),Global Sanctions Data Base,country,1.0
+payment_restrictions_faced,Countries restricting its payments (log),GSDB Financial Sanctions,country,1.0
+trade_agreement,Trade agreement in force (or both in the EU),CEPII Gravity,country pair,0.9882085020242914
+both_wto,Both countries in the WTO,CEPII Gravity,country pair,0.9882085020242914
+contiguous,Shared border,CEPII Gravity,country pair,0.9882085020242914
+log_distance,Distance between population centres (log),CEPII Gravity,country pair,0.9882085020242914
+common_language,Common official language,CEPII Gravity,country pair,0.9882085020242914
+colonial_tie,Colonial tie,CEPII Gravity,country pair,0.9882085020242914
+sanction_active,Sanction in force (sender -> target),Global Sanctions Data Base,country pair,1.0
+trade_sanction_active,Trade sanction in force (sender -> target),Global Sanctions Data Base,country pair,1.0
+import_restriction,Sender restricts imports from the target,Global Sanctions Data Base,country pair,1.0
+export_restriction,Sender restricts exports to the target,Global Sanctions Data Base,country pair,1.0
+complete_import_ban,Sender bans all imports from the target,Global Sanctions Data Base,country pair,1.0
+complete_export_ban,Sender bans all exports to the target,Global Sanctions Data Base,country pair,1.0
+partial_import_restriction,Sender restricts some imports from the target,Global Sanctions Data Base,country pair,1.0
+partial_export_restriction,Sender restricts some exports to the target,Global Sanctions Data Base,country pair,1.0
+financial_sanction_active,Financial sanction in force (sender -> target),Global Sanctions Data Base,country pair,1.0
+complete_import_ban_years,Years a complete import ban has been in force,Global Sanctions Data Base,country pair,1.0
+complete_export_ban_years,Years a complete export ban has been in force,Global Sanctions Data Base,country pair,1.0
+payment_restriction,"Payment-system restriction, e.g. SWIFT (sender -> target)",GSDB Financial Sanctions,country pair,1.0

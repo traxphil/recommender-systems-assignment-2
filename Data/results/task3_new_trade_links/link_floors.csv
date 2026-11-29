@@ -1,0 +1,121 @@
+product_group,definition,floor_usd,validation_new_links,chosen,studied_product
+crude_oil,1%,1000000.0,83,False,True
+crude_oil,2%,1000000.0,74,True,True
+crude_oil,5%,1000000.0,64,False,True
+crude_oil,previous dollar floor,10000000.0,97,False,True
+lng,1%,1000000.0,57,False,True
+lng,2%,1000000.0,50,True,True
+lng,5%,1000000.0,39,False,True
+lng,previous dollar floor,5000000.0,51,False,True
+wheat,1%,1000000.0,127,False,True
+wheat,2%,1000000.0,122,True,True
+wheat,5%,1000000.0,91,False,True
+wheat,previous dollar floor,10000000.0,67,False,True
+potash_fertilizer,1%,1000000.0,61,False,True
+potash_fertilizer,2%,1000000.0,60,True,True
+potash_fertilizer,5%,1000000.0,45,False,True
+potash_fertilizer,previous dollar floor,1000000.0,60,False,True
+integrated_circuits,1%,1000000.0,88,False,True
+integrated_circuits,2%,1000000.0,72,True,True
+integrated_circuits,5%,1000000.0,70,False,True
+integrated_circuits,previous dollar floor,2000000.0,82,False,True
+pipeline_gas,1%,1000000.0,27,False,False
+pipeline_gas,2%,1000000.0,23,True,False
+pipeline_gas,5%,1000000.0,19,False,False
+pipeline_gas,previous dollar floor,1000000.0,33,False,False
+coal,1%,1000000.0,85,False,False
+coal,2%,1000000.0,82,True,False
+coal,5%,1000000.0,56,False,False
+coal,previous dollar floor,2000000.0,76,False,False
+refined_petroleum,1%,1000000.0,288,False,False
+refined_petroleum,2%,1000000.0,233,True,False
+refined_petroleum,5%,1000000.0,157,False,False
+refined_petroleum,previous dollar floor,10000000.0,263,False,False
+iron_ore,1%,1000000.0,68,False,False
+iron_ore,2%,1000000.0,66,True,False
+iron_ore,5%,1000000.0,58,False,False
+iron_ore,previous dollar floor,5000000.0,58,False,False
+copper_ore,1%,1000000.0,81,False,False
+copper_ore,2%,1000000.0,77,True,False
+copper_ore,5%,1000000.0,61,False,False
+copper_ore,previous dollar floor,10000000.0,51,False,False
+refined_copper,1%,1000000.0,100,False,False
+refined_copper,2%,1000000.0,101,True,False
+refined_copper,5%,1000000.0,78,False,False
+refined_copper,previous dollar floor,5000000.0,60,False,False
+aluminium,1%,1000000.0,114,False,False
+aluminium,2%,1000000.0,105,True,False
+aluminium,5%,1000000.0,77,False,False
+aluminium,previous dollar floor,5000000.0,64,False,False
+maize,1%,1000000.0,101,False,False
+maize,2%,1000000.0,87,True,False
+maize,5%,1000000.0,73,False,False
+maize,previous dollar floor,5000000.0,66,False,False
+rice,1%,1000000.0,113,False,False
+rice,2%,1000000.0,110,True,False
+rice,5%,1000000.0,101,False,False
+rice,previous dollar floor,10000000.0,53,False,False
+barley,1%,1000000.0,56,False,False
+barley,2%,1000000.0,56,True,False
+barley,5%,1000000.0,53,False,False
+barley,previous dollar floor,1000000.0,57,False,False
+soybeans,1%,1000000.0,71,False,False
+soybeans,2%,1000000.0,67,True,False
+soybeans,5%,1000000.0,54,False,False
+soybeans,previous dollar floor,2000000.0,56,False,False
+palm_oil,1%,1000000.0,53,False,False
+palm_oil,2%,1000000.0,51,True,False
+palm_oil,5%,1000000.0,43,False,False
+palm_oil,previous dollar floor,1000000.0,53,False,False
+sugar,1%,1000000.0,166,False,False
+sugar,2%,1000000.0,145,True,False
+sugar,5%,1000000.0,103,False,False
+sugar,previous dollar floor,10000000.0,60,False,False
+coffee,1%,1000000.0,75,False,False
+coffee,2%,1000000.0,60,True,False
+coffee,5%,1000000.0,46,False,False
+coffee,previous dollar floor,2000000.0,51,False,False
+poultry_meat,1%,1000000.0,97,False,False
+poultry_meat,2%,1000000.0,85,True,False
+poultry_meat,5%,1000000.0,73,False,False
+poultry_meat,previous dollar floor,5000000.0,51,False,False
+nitrogen_fertilizer,1%,1000000.0,141,False,False
+nitrogen_fertilizer,2%,1000000.0,127,True,False
+nitrogen_fertilizer,5%,1000000.0,92,False,False
+nitrogen_fertilizer,previous dollar floor,5000000.0,63,False,False
+phosphate_fertilizer,1%,1000000.0,30,False,False
+phosphate_fertilizer,2%,1000000.0,30,True,False
+phosphate_fertilizer,5%,1000000.0,28,False,False
+phosphate_fertilizer,previous dollar floor,1000000.0,30,False,False
+mixed_fertilizer,1%,1000000.0,119,False,False
+mixed_fertilizer,2%,1000000.0,104,True,False
+mixed_fertilizer,5%,1000000.0,58,False,False
+mixed_fertilizer,previous dollar floor,5000000.0,56,False,False
+ammonia,1%,1000000.0,50,False,False
+ammonia,2%,1000000.0,50,True,False
+ammonia,5%,1000000.0,41,False,False
+ammonia,previous dollar floor,1000000.0,51,False,False
+ethylene_polymers,1%,1000000.0,94,False,False
+ethylene_polymers,2%,1000000.0,82,True,False
+ethylene_polymers,5%,1000000.0,48,False,False
+ethylene_polymers,previous dollar floor,10000000.0,51,False,False
+semiconductor_devices,1%,1000000.0,97,False,False
+semiconductor_devices,2%,1000000.0,91,True,False
+semiconductor_devices,5%,1000000.0,66,False,False
+semiconductor_devices,previous dollar floor,2000000.0,59,False,False
+computers,1%,1000000.0,139,False,False
+computers,2%,1000000.0,109,True,False
+computers,5%,1000000.0,80,False,False
+computers,previous dollar floor,10000000.0,73,False,False
+telephone_equipment,1%,1000000.0,129,False,False
+telephone_equipment,2%,1000000.0,121,True,False
+telephone_equipment,5%,1000000.0,72,False,False
+telephone_equipment,previous dollar floor,5000000.0,68,False,False
+medicaments,1%,1000000.0,129,False,False
+medicaments,2%,1000000.0,96,True,False
+medicaments,5%,1000000.0,48,False,False
+medicaments,previous dollar floor,10000000.0,56,False,False
+cars,1%,1000000.0,178,False,False
+cars,2%,1000000.0,139,True,False
+cars,5%,1000000.0,99,False,False
+cars,previous dollar floor,10000000.0,146,False,False

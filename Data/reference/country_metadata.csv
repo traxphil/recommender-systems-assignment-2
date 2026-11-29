@@ -1,0 +1,251 @@
+country_code,country_name,latitude,longitude,region,subregion,land_borders
+ABW,Aruba,12.5,-69.96666666,Americas,Caribbean,
+AFG,Afghanistan,33,65,Asia,Southern Asia,IRN;PAK;TKM;UZB;TJK;CHN
+AGO,Angola,-12.5,18.5,Africa,Middle Africa,COG;COD;ZMB;NAM
+AIA,Anguilla,18.25,-63.16666666,Americas,Caribbean,
+ALA,Åland Islands,60.116667,19.9,Europe,Northern Europe,
+ALB,Albania,41,20,Europe,Southeast Europe,MNE;GRC;MKD;UNK
+AND,Andorra,42.5,1.5,Europe,Southern Europe,FRA;ESP
+ARE,United Arab Emirates,24,54,Asia,Western Asia,OMN;SAU
+ARG,Argentina,-34,-64,Americas,South America,BOL;BRA;CHL;PRY;URY
+ARM,Armenia,40,45,Asia,Western Asia,AZE;GEO;IRN;TUR
+ASM,American Samoa,-14.33333333,-170,Oceania,Polynesia,
+ATA,Antarctica,-90,0,Antarctic,,
+ATF,French Southern and Antarctic Lands,-49.25,69.167,Antarctic,,
+ATG,Antigua and Barbuda,17.05,-61.8,Americas,Caribbean,
+AUS,Australia,-27,133,Oceania,Australia and New Zealand,
+AUT,Austria,47.33333333,13.33333333,Europe,Central Europe,CZE;DEU;HUN;ITA;LIE;SVK;SVN;CHE
+AZE,Azerbaijan,40.5,47.5,Asia,Western Asia,ARM;GEO;IRN;RUS;TUR
+BDI,Burundi,-3.5,30,Africa,Eastern Africa,COD;RWA;TZA
+BEL,Belgium,50.83333333,4,Europe,Western Europe,FRA;DEU;LUX;NLD
+BEN,Benin,9.5,2.25,Africa,Western Africa,BFA;NER;NGA;TGO
+BES,Caribbean Netherlands,12.18,-68.25,Americas,Caribbean,
+BFA,Burkina Faso,13,-2,Africa,Western Africa,BEN;CIV;GHA;MLI;NER;TGO
+BGD,Bangladesh,24,90,Asia,Southern Asia,MMR;IND
+BGR,Bulgaria,43,25,Europe,Southeast Europe,GRC;MKD;ROU;SRB;TUR
+BHR,Bahrain,26,50.55,Asia,Western Asia,
+BHS,Bahamas,24.25,-76,Americas,Caribbean,
+BIH,Bosnia and Herzegovina,44,18,Europe,Southeast Europe,HRV;MNE;SRB
+BLM,Saint Barthélemy,18.5,-63.41666666,Americas,Caribbean,
+BLR,Belarus,53,28,Europe,Eastern Europe,LVA;LTU;POL;RUS;UKR
+BLZ,Belize,17.25,-88.75,Americas,Central America,GTM;MEX
+BMU,Bermuda,32.33333333,-64.75,Americas,North America,
+BOL,Bolivia,-17,-65,Americas,South America,ARG;BRA;CHL;PRY;PER
+BRA,Brazil,-10,-55,Americas,South America,ARG;BOL;COL;GUF;GUY;PRY;PER;SUR;URY;VEN
+BRB,Barbados,13.16666666,-59.53333333,Americas,Caribbean,
+BRN,Brunei,4.5,114.66666666,Asia,South-Eastern Asia,MYS
+BTN,Bhutan,27.5,90.5,Asia,Southern Asia,CHN;IND
+BVT,Bouvet Island,-54.43333333,3.4,Antarctic,,
+BWA,Botswana,-22,24,Africa,Southern Africa,NAM;ZAF;ZMB;ZWE
+CAF,Central African Republic,7,21,Africa,Middle Africa,CMR;TCD;COD;COG;SSD;SDN
+CAN,Canada,60,-95,Americas,North America,USA
+CCK,Cocos (Keeling) Islands,-12.5,96.83333333,Oceania,Australia and New Zealand,
+CHE,Switzerland,47,8,Europe,Western Europe,AUT;FRA;ITA;LIE;DEU
+CHL,Chile,-30,-71,Americas,South America,ARG;BOL;PER
+CHN,China,35,105,Asia,Eastern Asia,AFG;BTN;MMR;HKG;IND;KAZ;NPL;PRK;KGZ;LAO;MAC;MNG;PAK;RUS;TJK;VNM
+CIV,Ivory Coast,8,-5,Africa,Western Africa,BFA;GHA;GIN;LBR;MLI
+CMR,Cameroon,6,12,Africa,Middle Africa,CAF;TCD;COG;GNQ;GAB;NGA
+COD,DR Congo,0,25,Africa,Middle Africa,AGO;BDI;CAF;COG;RWA;SSD;TZA;UGA;ZMB
+COG,Congo,-1,15,Africa,Middle Africa,AGO;CMR;CAF;COD;GAB
+COK,Cook Islands,-21.23333333,-159.76666666,Oceania,Polynesia,
+COL,Colombia,4,-72,Americas,South America,BRA;ECU;PAN;PER;VEN
+COM,Comoros,-12.16666666,44.25,Africa,Eastern Africa,
+CPV,Cape Verde,16,-24,Africa,Western Africa,
+CRI,Costa Rica,10,-84,Americas,Central America,NIC;PAN
+CUB,Cuba,21.5,-80,Americas,Caribbean,
+CUW,Curaçao,12.116667,-68.933333,Americas,Caribbean,
+CXR,Christmas Island,-10.5,105.66666666,Oceania,Australia and New Zealand,
+CYM,Cayman Islands,19.5,-80.5,Americas,Caribbean,
+CYP,Cyprus,35,33,Europe,Southern Europe,
+CZE,Czechia,49.75,15.5,Europe,Central Europe,AUT;DEU;POL;SVK
+DEU,Germany,51,9,Europe,Western Europe,AUT;BEL;CZE;DNK;FRA;LUX;NLD;POL;CHE
+DJI,Djibouti,11.5,43,Africa,Eastern Africa,ERI;ETH;SOM
+DMA,Dominica,15.41666666,-61.33333333,Americas,Caribbean,
+DNK,Denmark,56,10,Europe,Northern Europe,DEU
+DOM,Dominican Republic,19,-70.66666666,Americas,Caribbean,HTI
+DZA,Algeria,28,3,Africa,Northern Africa,TUN;LBY;NER;ESH;MRT;MLI;MAR
+ECU,Ecuador,-2,-77.5,Americas,South America,COL;PER
+EGY,Egypt,27,30,Africa,Northern Africa,ISR;LBY;PSE;SDN
+ERI,Eritrea,15,39,Africa,Eastern Africa,DJI;ETH;SDN
+ESH,Western Sahara,24.5,-13,Africa,Northern Africa,DZA;MRT;MAR
+ESP,Spain,40,-4,Europe,Southern Europe,AND;FRA;GIB;PRT;MAR
+EST,Estonia,59,26,Europe,Northern Europe,LVA;RUS
+ETH,Ethiopia,8,38,Africa,Eastern Africa,DJI;ERI;KEN;SOM;SSD;SDN
+FIN,Finland,64,26,Europe,Northern Europe,NOR;SWE;RUS
+FJI,Fiji,-18,175,Oceania,Melanesia,
+FLK,Falkland Islands,-51.75,-59,Americas,South America,
+FRA,France,46,2,Europe,Western Europe,AND;BEL;DEU;ITA;LUX;MCO;ESP;CHE
+FRO,Faroe Islands,62,-7,Europe,Northern Europe,
+FSM,Micronesia,6.91666666,158.25,Oceania,Micronesia,
+GAB,Gabon,-1,11.75,Africa,Middle Africa,CMR;COG;GNQ
+GBR,United Kingdom,54,-2,Europe,Northern Europe,IRL
+GEO,Georgia,42,43.5,Asia,Western Asia,ARM;AZE;RUS;TUR
+GGY,Guernsey,49.46666666,-2.58333333,Europe,Northern Europe,
+GHA,Ghana,8,-2,Africa,Western Africa,BFA;CIV;TGO
+GIB,Gibraltar,36.13333333,-5.35,Europe,Southern Europe,ESP
+GIN,Guinea,11,-10,Africa,Western Africa,CIV;GNB;LBR;MLI;SEN;SLE
+GLP,Guadeloupe,16.25,-61.583333,Americas,Caribbean,
+GMB,Gambia,13.46666666,-16.56666666,Africa,Western Africa,SEN
+GNB,Guinea-Bissau,12,-15,Africa,Western Africa,GIN;SEN
+GNQ,Equatorial Guinea,2,10,Africa,Middle Africa,CMR;GAB
+GRC,Greece,39,22,Europe,Southern Europe,ALB;BGR;TUR;MKD
+GRD,Grenada,12.11666666,-61.66666666,Americas,Caribbean,
+GRL,Greenland,72,-40,Americas,North America,
+GTM,Guatemala,15.5,-90.25,Americas,Central America,BLZ;SLV;HND;MEX
+GUF,French Guiana,4,-53,Americas,South America,BRA;SUR
+GUM,Guam,13.46666666,144.78333333,Oceania,Micronesia,
+GUY,Guyana,5,-59,Americas,South America,BRA;SUR;VEN
+HKG,Hong Kong,22.267,114.188,Asia,Eastern Asia,CHN
+HMD,Heard Island and McDonald Islands,-53.1,72.51666666,Antarctic,,
+HND,Honduras,15,-86.5,Americas,Central America,GTM;SLV;NIC
+HRV,Croatia,45.16666666,15.5,Europe,Southeast Europe,BIH;HUN;MNE;SRB;SVN
+HTI,Haiti,19,-72.41666666,Americas,Caribbean,DOM
+HUN,Hungary,47,20,Europe,Central Europe,AUT;HRV;ROU;SRB;SVK;SVN;UKR
+IDN,Indonesia,-5,120,Asia,South-Eastern Asia,TLS;MYS;PNG
+IMN,Isle of Man,54.25,-4.5,Europe,Northern Europe,
+IND,India,20,77,Asia,Southern Asia,BGD;BTN;MMR;CHN;NPL;PAK
+IOT,British Indian Ocean Territory,-6,71.5,Africa,Eastern Africa,
+IRL,Ireland,53,-8,Europe,Northern Europe,GBR
+IRN,Iran,32,53,Asia,Southern Asia,AFG;ARM;AZE;IRQ;PAK;TUR;TKM
+IRQ,Iraq,33,44,Asia,Western Asia,IRN;JOR;KWT;SAU;SYR;TUR
+ISL,Iceland,65,-18,Europe,Northern Europe,
+ISR,Israel,31.47,35.13,Asia,Western Asia,EGY;JOR;LBN;PSE;SYR
+ITA,Italy,42.83333333,12.83333333,Europe,Southern Europe,AUT;FRA;SMR;SVN;CHE;VAT
+JAM,Jamaica,18.25,-77.5,Americas,Caribbean,
+JEY,Jersey,49.25,-2.16666666,Europe,Northern Europe,
+JOR,Jordan,31,36,Asia,Western Asia,IRQ;ISR;PSE;SAU;SYR
+JPN,Japan,36,138,Asia,Eastern Asia,
+KAZ,Kazakhstan,48,68,Asia,Central Asia,CHN;KGZ;RUS;TKM;UZB
+KEN,Kenya,1,38,Africa,Eastern Africa,ETH;SOM;SSD;TZA;UGA
+KGZ,Kyrgyzstan,41,75,Asia,Central Asia,CHN;KAZ;TJK;UZB
+KHM,Cambodia,13,105,Asia,South-Eastern Asia,LAO;THA;VNM
+KIR,Kiribati,1.41666666,173,Oceania,Micronesia,
+KNA,Saint Kitts and Nevis,17.33333333,-62.75,Americas,Caribbean,
+KOR,South Korea,37,127.5,Asia,Eastern Asia,PRK
+KWT,Kuwait,29.5,45.75,Asia,Western Asia,IRQ;SAU
+LAO,Laos,18,105,Asia,South-Eastern Asia,MMR;KHM;CHN;THA;VNM
+LBN,Lebanon,33.83333333,35.83333333,Asia,Western Asia,ISR;SYR
+LBR,Liberia,6.5,-9.5,Africa,Western Africa,GIN;CIV;SLE
+LBY,Libya,25,17,Africa,Northern Africa,DZA;TCD;EGY;NER;SDN;TUN
+LCA,Saint Lucia,13.88333333,-60.96666666,Americas,Caribbean,
+LIE,Liechtenstein,47.26666666,9.53333333,Europe,Western Europe,AUT;CHE
+LKA,Sri Lanka,7,81,Asia,Southern Asia,IND
+LSO,Lesotho,-29.5,28.5,Africa,Southern Africa,ZAF
+LTU,Lithuania,56,24,Europe,Northern Europe,BLR;LVA;POL;RUS
+LUX,Luxembourg,49.75,6.16666666,Europe,Western Europe,BEL;FRA;DEU
+LVA,Latvia,57,25,Europe,Northern Europe,BLR;EST;LTU;RUS
+MAC,Macau,22.16666666,113.55,Asia,Eastern Asia,CHN
+MAF,Saint Martin,18.08333333,-63.95,Americas,Caribbean,SXM
+MAR,Morocco,32,-5,Africa,Northern Africa,DZA;ESH;ESP
+MCO,Monaco,43.73333333,7.4,Europe,Western Europe,FRA
+MDA,Moldova,47,29,Europe,Eastern Europe,ROU;UKR
+MDG,Madagascar,-20,47,Africa,Eastern Africa,
+MDV,Maldives,3.25,73,Asia,Southern Asia,
+MEX,Mexico,23,-102,Americas,North America,BLZ;GTM;USA
+MHL,Marshall Islands,9,168,Oceania,Micronesia,
+MKD,North Macedonia,41.83333333,22,Europe,Southeast Europe,ALB;BGR;GRC;UNK;SRB
+MLI,Mali,17,-4,Africa,Western Africa,DZA;BFA;GIN;CIV;MRT;NER;SEN
+MLT,Malta,35.83333333,14.58333333,Europe,Southern Europe,
+MMR,Myanmar,22,98,Asia,South-Eastern Asia,BGD;CHN;IND;LAO;THA
+MNE,Montenegro,42.5,19.3,Europe,Southeast Europe,ALB;BIH;HRV;UNK;SRB
+MNG,Mongolia,46,105,Asia,Eastern Asia,CHN;RUS
+MNP,Northern Mariana Islands,15.2,145.75,Oceania,Micronesia,
+MOZ,Mozambique,-18.25,35,Africa,Eastern Africa,MWI;ZAF;SWZ;TZA;ZMB;ZWE
+MRT,Mauritania,20,-12,Africa,Western Africa,DZA;MLI;SEN;ESH
+MSR,Montserrat,16.75,-62.2,Americas,Caribbean,
+MTQ,Martinique,14.666667,-61,Americas,Caribbean,
+MUS,Mauritius,-20.28333333,57.55,Africa,Eastern Africa,
+MWI,Malawi,-13.5,34,Africa,Eastern Africa,MOZ;TZA;ZMB
+MYS,Malaysia,2.5,112.5,Asia,South-Eastern Asia,BRN;IDN;THA
+MYT,Mayotte,-12.83333333,45.16666666,Africa,Eastern Africa,
+NAM,Namibia,-22,17,Africa,Southern Africa,AGO;BWA;ZAF;ZMB
+NCL,New Caledonia,-21.5,165.5,Oceania,Melanesia,
+NER,Niger,16,8,Africa,Western Africa,DZA;BEN;BFA;TCD;LBY;MLI;NGA
+NFK,Norfolk Island,-29.03333333,167.95,Oceania,Australia and New Zealand,
+NGA,Nigeria,10,8,Africa,Western Africa,BEN;CMR;TCD;NER
+NIC,Nicaragua,13,-85,Americas,Central America,CRI;HND
+NIU,Niue,-19.03333333,-169.86666666,Oceania,Polynesia,
+NLD,Netherlands,52.5,5.75,Europe,Western Europe,BEL;DEU
+NOR,Norway,62,10,Europe,Northern Europe,FIN;SWE;RUS
+NPL,Nepal,28,84,Asia,Southern Asia,CHN;IND
+NRU,Nauru,-0.53333333,166.91666666,Oceania,Micronesia,
+NZL,New Zealand,-41,174,Oceania,Australia and New Zealand,
+OMN,Oman,21,57,Asia,Western Asia,SAU;ARE;YEM
+PAK,Pakistan,30,70,Asia,Southern Asia,AFG;CHN;IND;IRN
+PAN,Panama,9,-80,Americas,Central America,COL;CRI
+PCN,Pitcairn Islands,-25.06666666,-130.1,Oceania,Polynesia,
+PER,Peru,-10,-76,Americas,South America,BOL;BRA;CHL;COL;ECU
+PHL,Philippines,13,122,Asia,South-Eastern Asia,
+PLW,Palau,7.5,134.5,Oceania,Micronesia,
+PNG,Papua New Guinea,-6,147,Oceania,Melanesia,IDN
+POL,Poland,52,20,Europe,Central Europe,BLR;CZE;DEU;LTU;RUS;SVK;UKR
+PRI,Puerto Rico,18.25,-66.5,Americas,Caribbean,
+PRK,North Korea,40,127,Asia,Eastern Asia,CHN;KOR;RUS
+PRT,Portugal,39.5,-8,Europe,Southern Europe,ESP
+PRY,Paraguay,-23,-58,Americas,South America,ARG;BOL;BRA
+PSE,Palestine,31.9,35.2,Asia,Western Asia,ISR;EGY;JOR
+PYF,French Polynesia,-15,-140,Oceania,Polynesia,
+QAT,Qatar,25.5,51.25,Asia,Western Asia,SAU
+REU,Réunion,-21.15,55.5,Africa,Eastern Africa,
+ROU,Romania,46,25,Europe,Southeast Europe,BGR;HUN;MDA;SRB;UKR
+RUS,Russia,60,100,Europe,Eastern Europe,AZE;BLR;CHN;EST;FIN;GEO;KAZ;PRK;LVA;LTU;MNG;NOR;POL;UKR
+RWA,Rwanda,-2,30,Africa,Eastern Africa,BDI;COD;TZA;UGA
+SAU,Saudi Arabia,25,45,Asia,Western Asia,IRQ;JOR;KWT;OMN;QAT;ARE;YEM
+SDN,Sudan,15,30,Africa,Northern Africa,CAF;TCD;EGY;ERI;ETH;LBY;SSD
+SEN,Senegal,14,-14,Africa,Western Africa,GMB;GIN;GNB;MLI;MRT
+SGP,Singapore,1.36666666,103.8,Asia,South-Eastern Asia,
+SGS,South Georgia,-54.5,-37,Antarctic,,
+SHN,"Saint Helena, Ascension and Tristan da Cunha",-15.95,-5.72,Africa,Western Africa,
+SJM,Svalbard and Jan Mayen,78,20,Europe,Northern Europe,
+SLB,Solomon Islands,-8,159,Oceania,Melanesia,
+SLE,Sierra Leone,8.5,-11.5,Africa,Western Africa,GIN;LBR
+SLV,El Salvador,13.83333333,-88.91666666,Americas,Central America,GTM;HND
+SMR,San Marino,43.76666666,12.41666666,Europe,Southern Europe,ITA
+SOM,Somalia,10,49,Africa,Eastern Africa,DJI;ETH;KEN
+SPM,Saint Pierre and Miquelon,46.83333333,-56.33333333,Americas,North America,
+SRB,Serbia,44,21,Europe,Southeast Europe,BIH;BGR;HRV;HUN;UNK;MKD;MNE;ROU
+SSD,South Sudan,7,30,Africa,Middle Africa,CAF;COD;ETH;KEN;SDN;UGA
+STP,São Tomé and Príncipe,1,7,Africa,Middle Africa,
+SUR,Suriname,4,-56,Americas,South America,BRA;GUF;GUY
+SVK,Slovakia,48.66666666,19.5,Europe,Central Europe,AUT;CZE;HUN;POL;UKR
+SVN,Slovenia,46.11666666,14.81666666,Europe,Central Europe,AUT;HRV;ITA;HUN
+SWE,Sweden,62,15,Europe,Northern Europe,FIN;NOR
+SWZ,Eswatini,-26.5,31.5,Africa,Southern Africa,MOZ;ZAF
+SXM,Sint Maarten,18.033333,-63.05,Americas,Caribbean,MAF
+SYC,Seychelles,-4.58333333,55.66666666,Africa,Eastern Africa,
+SYR,Syria,35,38,Asia,Western Asia,IRQ;ISR;JOR;LBN;TUR
+TCA,Turks and Caicos Islands,21.75,-71.58333333,Americas,Caribbean,
+TCD,Chad,15,19,Africa,Middle Africa,CMR;CAF;LBY;NER;NGA;SDN
+TGO,Togo,8,1.16666666,Africa,Western Africa,BEN;BFA;GHA
+THA,Thailand,15,100,Asia,South-Eastern Asia,MMR;KHM;LAO;MYS
+TJK,Tajikistan,39,71,Asia,Central Asia,AFG;CHN;KGZ;UZB
+TKL,Tokelau,-9,-172,Oceania,Polynesia,
+TKM,Turkmenistan,40,60,Asia,Central Asia,AFG;IRN;KAZ;UZB
+TLS,Timor-Leste,-8.83333333,125.91666666,Asia,South-Eastern Asia,IDN
+TON,Tonga,-20,-175,Oceania,Polynesia,
+TTO,Trinidad and Tobago,11,-61,Americas,Caribbean,
+TUN,Tunisia,34,9,Africa,Northern Africa,DZA;LBY
+TUR,Türkiye,39,35,Asia,Western Asia,ARM;AZE;BGR;GEO;GRC;IRN;IRQ;SYR
+TUV,Tuvalu,-8,178,Oceania,Polynesia,
+TWN,Taiwan,23.5,121,Asia,Eastern Asia,
+TZA,Tanzania,-6,35,Africa,Eastern Africa,BDI;COD;KEN;MWI;MOZ;RWA;UGA;ZMB
+UGA,Uganda,1,32,Africa,Eastern Africa,COD;KEN;RWA;SSD;TZA
+UKR,Ukraine,49,32,Europe,Eastern Europe,BLR;HUN;MDA;POL;ROU;RUS;SVK
+UMI,United States Minor Outlying Islands,19.3,166.633333,Americas,North America,
+UNK,Kosovo,42.666667,21.166667,Europe,Southeast Europe,ALB;MKD;MNE;SRB
+URY,Uruguay,-33,-56,Americas,South America,ARG;BRA
+USA,United States,38,-97,Americas,North America,CAN;MEX
+UZB,Uzbekistan,41,64,Asia,Central Asia,AFG;KAZ;KGZ;TJK;TKM
+VAT,Vatican City,41.9,12.45,Europe,Southern Europe,ITA
+VCT,Saint Vincent and the Grenadines,13.25,-61.2,Americas,Caribbean,
+VEN,Venezuela,8,-66,Americas,South America,BRA;COL;GUY
+VGB,British Virgin Islands,18.431383,-64.62305,Americas,Caribbean,
+VIR,United States Virgin Islands,18.35,-64.933333,Americas,Caribbean,
+VNM,Vietnam,16.16666666,107.83333333,Asia,South-Eastern Asia,KHM;CHN;LAO
+VUT,Vanuatu,-16,167,Oceania,Melanesia,
+WLF,Wallis and Futuna,-13.3,-176.2,Oceania,Polynesia,
+WSM,Samoa,-13.58333333,-172.33333333,Oceania,Polynesia,
+YEM,Yemen,15,48,Asia,Western Asia,OMN;SAU
+ZAF,South Africa,-29,24,Africa,Southern Africa,BWA;LSO;MOZ;NAM;SWZ;ZWE
+ZMB,Zambia,-15,30,Africa,Eastern Africa,AGO;BWA;COD;MWI;MOZ;NAM;TZA;ZWE
+ZWE,Zimbabwe,-20,30,Africa,Eastern Africa,BWA;MOZ;ZAF;ZMB

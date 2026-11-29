@@ -1,0 +1,231 @@
+country_code,country_name,in_section1,in_section2,cepii_listed,cepii_years_with_gdp,cepii_partners_with_distance,wui_years,gsdb_cases_against_it,gsdb_cases_it_imposes,years_some_country_bans_all_its_exports
+ABW,Aruba,True,True,True,27,0.978,0,0,0,0
+AFG,Afghanistan,True,True,True,21,0.978,30,48,77,0
+AGO,Angola,True,True,True,27,0.978,30,9,103,0
+AIA,Anguilla,True,True,True,0,0.978,0,0,0,0
+ALB,Albania,True,True,True,27,0.978,30,6,135,0
+AND,Andorra,True,True,True,27,0.978,0,1,85,0
+ARE,United Arab Emirates,True,True,True,27,0.978,30,9,91,0
+ARG,Argentina,True,True,True,27,0.978,30,5,87,0
+ARM,Armenia,True,True,True,27,0.978,30,5,112,30
+ASM,American Samoa,False,True,True,20,0.978,0,0,0,0
+ATA,Antarctica,False,True,False,0,0.0,0,0,0,0
+ATF,French Southern and Antarctic Lands,True,True,False,0,0.0,0,0,0,0
+ATG,Antigua and Barbuda,True,True,True,27,0.978,0,3,93,0
+AUS,Australia,True,True,True,27,0.978,30,7,126,0
+AUT,Austria,True,True,True,27,0.978,30,10,256,0
+AZE,Azerbaijan,True,True,True,27,0.978,30,6,86,0
+BDI,Burundi,True,True,True,27,0.978,30,29,105,4
+BEL,Belgium,True,True,True,27,0.978,30,10,258,0
+BEN,Benin,True,True,True,27,0.978,30,4,119,0
+BES,Caribbean Netherlands,False,True,True,0,0.978,0,0,0,0
+BFA,Burkina Faso,True,True,True,27,0.978,30,8,119,0
+BGD,Bangladesh,True,True,True,27,0.978,30,3,93,0
+BGR,Bulgaria,True,True,True,27,0.978,30,13,216,0
+BHR,Bahrain,True,True,True,27,0.978,0,1,90,0
+BHS,Bahamas,True,True,True,27,0.978,0,0,94,0
+BIH,Bosnia and Herzegovina,True,True,True,27,0.978,30,28,124,2
+BLM,Saint Barthélemy,False,True,False,0,0.0,0,0,0,0
+BLR,Belarus,True,True,True,27,0.978,30,60,88,0
+BLZ,Belize,True,True,True,27,0.978,0,10,94,0
+BMU,Bermuda,True,True,True,27,0.978,0,0,0,0
+BOL,Bolivia,True,True,True,27,0.978,30,2,87,0
+BRA,Brazil,True,True,True,27,0.978,30,5,88,0
+BRB,Barbados,True,True,True,27,0.978,0,1,93,0
+BRN,Brunei,True,True,True,27,0.978,0,0,92,0
+BTN,Bhutan,True,True,True,27,0.978,0,0,83,0
+BVT,Bouvet Island,False,True,False,0,0.0,0,0,0,0
+BWA,Botswana,False,True,True,27,0.978,30,1,113,0
+CAF,Central African Republic,True,True,True,27,0.978,30,34,101,0
+CAN,Canada,True,True,True,27,0.978,30,15,162,0
+CCK,Cocos (Keeling) Islands,True,True,True,0,0.978,0,0,0,0
+CHE,Switzerland,True,True,True,27,0.978,30,3,112,2
+CHL,Chile,True,True,True,27,0.978,30,1,87,0
+CHN,China,True,True,True,27,0.978,30,22,105,0
+CIV,Ivory Coast,True,True,True,27,0.978,30,26,116,0
+CMR,Cameroon,True,True,True,27,0.978,30,5,109,0
+COD,DR Congo,True,True,True,27,0.978,30,34,103,0
+COG,Congo,True,True,True,27,0.978,30,2,106,0
+COK,Cook Islands,True,True,True,0,0.978,0,0,1,0
+COL,Colombia,True,True,True,27,0.978,30,13,88,0
+COM,Comoros,True,True,True,27,0.978,0,2,111,0
+CPV,Cape Verde,True,True,True,27,0.978,0,2,118,0
+CRI,Costa Rica,True,True,True,27,0.978,30,9,85,0
+CUB,Cuba,True,True,True,27,0.978,0,5,84,30
+CUW,Curaçao,False,True,True,5,0.978,0,0,0,0
+CXR,Christmas Island,True,True,True,0,0.978,0,0,0,0
+CYM,Cayman Islands,True,True,True,26,0.978,0,0,0,0
+CYP,Cyprus,True,True,True,27,0.978,0,11,230,0
+CZE,Czechia,True,True,True,27,0.978,30,7,221,0
+DEU,Germany,True,True,True,27,0.978,30,8,270,0
+DJI,Djibouti,True,True,True,27,0.978,0,2,112,0
+DMA,Dominica,True,True,True,27,0.978,0,1,93,0
+DNK,Denmark,True,True,True,27,0.978,30,8,262,0
+DOM,Dominican Republic,True,True,True,27,0.978,30,5,85,0
+DZA,Algeria,True,True,True,27,0.978,30,3,114,0
+ECU,Ecuador,True,True,True,27,0.978,30,8,86,0
+EGY,Egypt,True,True,True,27,0.978,30,13,110,0
+ERI,Eritrea,True,True,True,27,0.978,30,16,103,0
+ESP,Spain,True,True,True,27,0.978,30,9,259,3
+EST,Estonia,True,True,True,27,0.978,0,10,221,0
+ETH,Ethiopia,True,True,True,27,0.978,30,10,104,0
+FIN,Finland,True,True,True,27,0.978,30,9,257,0
+FJI,Fiji,True,True,True,27,0.978,0,28,88,4
+FLK,Falkland Islands,True,True,True,0,0.978,0,0,0,0
+FRA,France,True,True,True,27,0.978,30,22,268,0
+FRO,Faroe Islands,True,True,True,24,0.978,0,0,0,0
+FSM,Micronesia,True,True,True,27,0.978,0,0,84,0
+GAB,Gabon,True,True,True,27,0.978,30,4,105,0
+GBR,United Kingdom,True,True,True,27,0.978,30,11,310,0
+GEO,Georgia,True,True,True,27,0.978,30,18,102,6
+GHA,Ghana,True,True,True,27,0.978,30,5,127,0
+GIB,Gibraltar,True,True,True,0,0.978,0,0,0,0
+GIN,Guinea,True,True,True,27,0.978,30,29,113,0
+GMB,Gambia,True,True,True,27,0.978,30,16,120,0
+GNB,Guinea-Bissau,True,True,True,27,0.978,30,12,115,0
+GNQ,Equatorial Guinea,True,True,True,27,0.978,0,4,107,0
+GRC,Greece,True,True,True,27,0.978,30,12,258,0
+GRD,Grenada,True,True,True,27,0.978,0,1,93,0
+GRL,Greenland,True,True,True,27,0.978,0,0,0,0
+GTM,Guatemala,True,True,True,27,0.978,30,11,85,0
+GUM,Guam,False,True,True,20,0.978,0,0,0,0
+GUY,Guyana,True,True,True,27,0.978,0,3,96,0
+HKG,Hong Kong,True,True,True,27,0.978,30,5,4,0
+HMD,Heard Island and McDonald Islands,False,True,False,0,0.0,0,0,0,0
+HND,Honduras,True,True,True,27,0.978,30,8,85,0
+HRV,Croatia,True,True,True,27,0.978,30,21,215,2
+HTI,Haiti,True,True,True,27,0.978,30,14,84,0
+HUN,Hungary,True,True,True,27,0.978,30,9,220,0
+IDN,Indonesia,True,True,True,22,0.978,30,11,85,0
+IND,India,True,True,True,27,0.978,30,17,97,0
+IRL,Ireland,True,True,True,27,0.978,30,9,257,0
+IRN,Iran,True,True,True,27,0.978,30,78,80,22
+IRQ,Iraq,True,True,True,18,0.978,30,30,81,9
+ISL,Iceland,True,True,True,27,0.978,0,2,132,0
+ISR,Israel,True,True,True,27,0.978,30,25,89,30
+ITA,Italy,True,True,True,27,0.978,30,10,261,0
+JAM,Jamaica,True,True,True,27,0.978,30,2,93,0
+JOR,Jordan,True,True,True,27,0.978,30,2,90,0
+JPN,Japan,True,True,True,27,0.978,30,3,111,0
+KAZ,Kazakhstan,True,True,True,27,0.978,30,3,88,0
+KEN,Kenya,True,True,True,27,0.978,30,7,112,0
+KGZ,Kyrgyzstan,True,True,True,27,0.978,30,14,86,0
+KHM,Cambodia,True,True,True,27,0.978,30,24,85,0
+KIR,Kiribati,True,True,True,27,0.978,0,0,87,0
+KNA,Saint Kitts and Nevis,True,True,True,27,0.978,0,0,93,0
+KOR,South Korea,True,True,True,27,0.978,30,3,100,0
+KWT,Kuwait,True,True,True,27,0.978,30,3,89,0
+LAO,Laos,True,True,True,27,0.978,30,4,84,0
+LBN,Lebanon,True,True,True,27,0.978,30,34,86,4
+LBR,Liberia,True,True,True,27,0.978,30,42,109,0
+LBY,Libya,True,True,True,27,0.978,30,24,111,0
+LCA,Saint Lucia,True,True,True,27,0.978,0,1,93,0
+LKA,Sri Lanka,True,True,True,27,0.978,30,9,92,0
+LSO,Lesotho,False,True,True,27,0.978,30,3,113,0
+LTU,Lithuania,True,True,True,27,0.978,30,12,220,0
+LUX,Luxembourg,False,True,True,27,0.978,0,8,256,0
+LVA,Latvia,True,True,True,27,0.978,30,12,220,0
+MAC,Macau,True,True,True,27,0.978,0,0,0,0
+MAR,Morocco,True,True,True,27,0.978,30,2,96,0
+MDA,Moldova,True,True,True,27,0.978,30,17,122,0
+MDG,Madagascar,True,True,True,27,0.978,30,9,102,0
+MDV,Maldives,True,True,True,27,0.978,0,1,94,0
+MEX,Mexico,True,True,True,27,0.978,30,7,89,0
+MHL,Marshall Islands,True,True,True,27,0.978,0,3,84,0
+MKD,North Macedonia,True,True,True,27,0.978,30,24,132,2
+MLI,Mali,True,True,True,27,0.978,30,29,114,0
+MLT,Malta,True,True,True,27,0.978,0,8,228,0
+MMR,Myanmar,True,True,True,22,0.978,30,54,83,30
+MNE,Montenegro,False,True,True,16,0.978,0,23,108,2
+MNG,Mongolia,True,True,True,27,0.978,30,1,85,0
+MNP,Northern Mariana Islands,True,True,True,20,0.978,0,0,0,0
+MOZ,Mozambique,True,True,True,27,0.978,30,3,108,0
+MRT,Mauritania,True,True,True,27,0.978,30,9,113,0
+MSR,Montserrat,True,True,True,0,0.978,0,0,0,0
+MUS,Mauritius,True,True,True,27,0.978,0,1,113,0
+MWI,Malawi,True,True,True,27,0.978,30,10,113,0
+MYS,Malaysia,True,True,True,27,0.978,30,2,93,0
+NAM,Namibia,False,True,True,27,0.978,30,1,113,0
+NCL,New Caledonia,True,True,True,27,0.978,0,0,0,0
+NER,Niger,True,True,True,27,0.978,30,26,116,0
+NFK,Norfolk Island,True,True,True,0,0.978,0,0,0,0
+NGA,Nigeria,True,True,True,27,0.978,30,25,124,0
+NIC,Nicaragua,True,True,True,27,0.978,30,16,86,0
+NIU,Niue,True,True,True,0,0.978,0,0,1,0
+NLD,Netherlands,True,True,True,27,0.978,30,9,265,0
+NOR,Norway,True,True,True,27,0.978,30,4,143,0
+NPL,Nepal,True,True,True,27,0.978,30,4,83,0
+NRU,Nauru,True,True,True,5,0.978,0,1,87,0
+NZL,New Zealand,True,True,True,27,0.978,30,3,104,0
+OMN,Oman,True,True,True,27,0.978,30,1,89,0
+PAK,Pakistan,True,True,True,27,0.978,30,30,91,0
+PAN,Panama,True,True,True,27,0.978,30,5,86,0
+PCN,Pitcairn Islands,True,True,True,0,0.978,0,0,0,0
+PER,Peru,True,True,True,27,0.978,30,5,87,0
+PHL,Philippines,True,True,True,27,0.978,30,7,83,0
+PLW,Palau,True,True,True,27,0.978,0,1,84,0
+PNG,Papua New Guinea,True,True,True,27,0.978,30,0,92,0
+POL,Poland,True,True,True,27,0.978,30,8,220,0
+PRK,North Korea,True,True,True,0,0.978,0,41,80,30
+PRT,Portugal,True,True,True,27,0.978,30,8,255,0
+PRY,Paraguay,True,True,True,27,0.978,30,8,85,0
+PSE,Palestine,False,True,True,5,0.978,0,17,5,0
+PYF,French Polynesia,True,True,True,27,0.978,0,0,0,0
+QAT,Qatar,True,True,True,27,0.978,30,6,89,5
+ROU,Romania,True,True,True,27,0.978,30,9,217,0
+RUS,Russia,True,True,True,27,0.978,30,97,139,3
+RWA,Rwanda,True,True,True,27,0.978,30,15,105,0
+SAU,Saudi Arabia,True,True,True,27,0.978,30,7,94,0
+SDN,Sudan,True,True,True,11,0.978,30,39,106,21
+SEN,Senegal,True,True,True,27,0.978,30,2,120,0
+SGP,Singapore,True,True,True,27,0.978,30,3,94,0
+SGS,South Georgia,False,True,False,0,0.0,0,0,0,0
+SHN,"Saint Helena, Ascension and Tristan da Cunha",True,True,True,0,0.978,0,0,0,0
+SLB,Solomon Islands,True,True,True,27,0.978,0,0,91,0
+SLE,Sierra Leone,True,True,True,27,0.978,30,25,123,7
+SLV,El Salvador,True,True,True,27,0.978,30,5,85,0
+SMR,San Marino,False,True,True,23,0.978,0,1,85,0
+SOM,Somalia,True,True,True,9,0.978,0,28,106,0
+SPM,Saint Pierre and Miquelon,True,True,True,0,0.978,0,0,0,0
+SRB,Serbia,False,True,True,16,0.978,0,23,108,2
+SSD,South Sudan,False,True,True,11,0.978,0,21,52,0
+STP,São Tomé and Príncipe,True,True,True,22,0.978,0,0,106,0
+SUR,Suriname,True,True,True,27,0.978,0,3,87,0
+SVK,Slovakia,True,True,True,27,0.978,30,9,221,0
+SVN,Slovenia,True,True,True,27,0.978,30,11,221,2
+SWE,Sweden,True,True,True,27,0.978,30,9,264,0
+SWZ,Eswatini,False,True,True,27,0.978,0,0,113,0
+SXM,Sint Maarten,False,True,True,5,0.978,0,0,0,0
+SYC,Seychelles,True,True,True,27,0.978,0,1,113,0
+SYR,Syria,True,True,True,27,0.978,0,33,83,0
+TCA,Turks and Caicos Islands,True,True,True,5,0.978,0,0,0,0
+TCD,Chad,True,True,True,27,0.978,30,3,108,0
+TGO,Togo,True,True,True,27,0.978,30,9,118,0
+THA,Thailand,True,True,True,27,0.978,30,8,84,0
+TJK,Tajikistan,True,True,True,27,0.978,30,5,86,0
+TKL,Tokelau,True,True,True,0,0.978,0,0,0,0
+TKM,Turkmenistan,True,True,True,27,0.978,30,1,86,0
+TLS,Timor-Leste,True,True,True,20,0.978,0,0,67,0
+TON,Tonga,True,True,True,27,0.978,0,0,85,0
+TTO,Trinidad and Tobago,True,True,True,27,0.978,0,1,93,0
+TUN,Tunisia,True,True,True,27,0.978,30,4,110,0
+TUR,Türkiye,True,True,True,27,0.978,30,12,107,0
+TUV,Tuvalu,True,True,True,27,0.978,0,0,84,0
+TWN,Taiwan,True,True,True,27,0.978,30,9,3,0
+TZA,Tanzania,True,True,True,27,0.978,30,10,114,0
+UGA,Uganda,True,True,True,27,0.978,30,10,114,0
+UKR,Ukraine,True,True,True,27,0.978,30,21,112,0
+URY,Uruguay,True,True,True,27,0.978,30,1,86,0
+USA,United States,True,True,True,27,0.978,30,14,626,0
+UZB,Uzbekistan,True,True,True,27,0.978,30,7,97,0
+VAT,Vatican City,False,True,True,0,0.978,0,0,2,0
+VCT,Saint Vincent and the Grenadines,True,True,True,27,0.978,0,0,93,0
+VEN,Venezuela,True,True,True,27,0.978,30,17,89,0
+VGB,British Virgin Islands,True,True,True,0,0.978,0,0,0,0
+VNM,Vietnam,True,True,True,27,0.978,30,6,86,0
+VUT,Vanuatu,True,True,True,27,0.978,0,1,91,0
+WSM,Samoa,True,True,True,27,0.978,0,1,92,0
+YEM,Yemen,True,True,True,27,0.978,30,13,87,0
+ZAF,South Africa,True,True,True,27,0.978,30,6,116,0
+ZMB,Zambia,True,True,True,27,0.978,30,7,113,0
+ZWE,Zimbabwe,True,True,True,27,0.978,30,14,105,0

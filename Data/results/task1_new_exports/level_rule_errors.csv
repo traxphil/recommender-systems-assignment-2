@@ -1,0 +1,4 @@
+rule,typical_error,chosen
+damped_trend,0.272510010738815,False
+none,0.20765201894294272,True
+recent_mean,0.2171616198625732,False

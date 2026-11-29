@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Large downloads and caches are rebuilt locally
+Data/raw/*
+Data/processed/*
+!Data/raw/.gitkeep
+!Data/processed/.gitkeep

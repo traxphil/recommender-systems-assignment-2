@@ -1,0 +1,11 @@
+feature,coefficient
+almost_there,0.44782425935529674
+global_trend,0.22865596508788083
+density_proximity,-0.15354651565050592
+country_neighbors_k10,0.3062079448321314
+trade_partner_neighbors,-0.01581031921450756
+geographic_neighbors,0.2152568196396171
+customer_demand_pull,0.1453099124043142
+rca_change_last_two_years,0.11193214193388344
+log_row_diversity,0.41599279820057716
+log_column_ubiquity,-0.01079141624575777
