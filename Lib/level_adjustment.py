@@ -26,7 +26,7 @@ from typing import Iterable, Optional
 import numpy as np
 import pandas as pd
 
-from Lib.candidates import build_labeled_sets
+from Lib.candidates import build_labeled_sets, earliest_origin_year
 from Lib.rca_panel import RcaPanel
 
 LEVEL_RULES = ("none", "recent_mean", "damped_trend")
@@ -52,6 +52,47 @@ def yearly_base_rates(
         rows.append({"label_year": labeled_set.label_year, "candidates": candidate_count, "positives": positive_count,
                      "rate": positive_count / candidate_count if candidate_count else np.nan})
     return pd.DataFrame(rows)
+
+
+def row_success_rates(
+    panel: RcaPanel,
+    label_years: Iterable[int],
+    horizon_years: int,
+    minimum_value_usd: float,
+    persistence_years: int,
+    success_threshold: float,
+    lookback_check_years: int = 10,
+    smoothing_candidates: float = 200.0,
+) -> dict[int, np.ndarray]:
+    """Stage 1 per row entity (Section 1: per country): for each check year, every country's expected success rate.
+
+    The rate is the share of the country's candidates that came true in the check years known at the forecast date
+    (up to label year - horizon, the last `lookback_check_years` of them), pulled towards the overall rate with
+    `smoothing_candidates` pseudo-candidates, so that a small country with a lucky or unlucky year does not swing.
+    The decision step multiplies it by the country's candidates and scales the countries to the yearly total of
+    stage 1, so a country gets predictions in proportion to the new exports it can be expected to add.
+    """
+    label_years = list(label_years)
+    row_count = panel.country_count
+    first_check_year = earliest_origin_year(panel.first_year) + horizon_years
+    needed = range(first_check_year, max(label_years) - horizon_years + 1)
+    counts = {}
+    for labeled_set in build_labeled_sets(panel, needed, horizon_years, minimum_value_usd, persistence_years, success_threshold):
+        rows = labeled_set.candidates.country_indices
+        counts[labeled_set.label_year] = (
+            np.bincount(rows, minlength=row_count).astype(float),
+            np.bincount(rows, weights=labeled_set.labels.astype(float), minlength=row_count),
+        )
+    rates = {}
+    for label_year in label_years:
+        known = [year for year in counts if label_year - horizon_years - lookback_check_years < year <= label_year - horizon_years]
+        if not known:
+            continue
+        candidates = np.sum([counts[year][0] for year in known], axis=0)
+        successes = np.sum([counts[year][1] for year in known], axis=0)
+        overall = successes.sum() / max(candidates.sum(), 1.0)
+        rates[label_year] = (successes + smoothing_candidates * overall) / (candidates + smoothing_candidates)
+    return rates
 
 
 def forecast_base_rate(rates: pd.Series, label_year: int, horizon_years: int, rule: str) -> Optional[float]:

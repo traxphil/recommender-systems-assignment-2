@@ -147,11 +147,6 @@ def choose_threshold(probabilities: np.ndarray, labels: np.ndarray, settings: "D
     return float(sorted_probabilities[is_cut][best])
 
 
-def choose_f1_threshold(probabilities: np.ndarray, labels: np.ndarray) -> float:
-    """Probability cut-off with the highest F1 (kept for compatibility; same as choose_threshold with defaults)."""
-    return choose_threshold(probabilities, labels, DecisionSettings())
-
-
 @dataclass
 class DecisionRule:
     """Calibrator + threshold of one model, chosen on the validation years."""

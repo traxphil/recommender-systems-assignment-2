@@ -7,14 +7,12 @@ Visual rules (validated palette, see the README):
 """
 from __future__ import annotations
 
-import inspect
 from typing import Optional, Sequence
 
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import plotly.io as plotly_io
-from plotly.subplots import make_subplots
 
 from Lib.torch_training import TrainingHistory
 
@@ -155,38 +153,6 @@ def _transparent(hex_color: str, opacity: float) -> str:
     return f"rgba({red}, {green}, {blue}, {opacity})"
 
 
-def plot_trade_volume(
-    yearly_totals: pd.Series,
-    title: str,
-    subtitle: Optional[str] = None,
-    color: str = CATEGORICAL_COLORS[0],
-    y_max_trillions: Optional[float] = None,
-) -> go.Figure:
-    """One exports-per-year series in USD trillion (current prices), labelled at both ends."""
-    trillions = yearly_totals.sort_index() / 1e12
-    figure = go.Figure(
-        go.Scatter(
-            x=trillions.index, y=trillions.to_numpy(), mode="lines", line=dict(color=color, width=2.5),
-            fill="tozeroy", fillcolor=_transparent(color, 0.12),
-            hovertemplate="%{x}: $%{y:.2f} trillion<extra></extra>", showlegend=False,
-        )
-    )
-    for year in (trillions.index[0], trillions.index[-1]):
-        figure.add_annotation(
-            x=year, y=trillions.loc[year], text=f"${trillions.loc[year]:.1f} tn", showarrow=False,
-            yshift=14, xanchor="left" if year == trillions.index[0] else "right",
-            font=dict(color=INK_PRIMARY, size=13),
-        )
-    figure.update_layout(
-        title=titled(title, subtitle),
-        xaxis=dict(dtick=5),
-        yaxis=dict(title="Exports (USD trillion)", range=[0, (y_max_trillions or trillions.max()) * 1.12]),
-        height=380,
-        margin=dict(l=60, r=30, t=90, b=40),
-    )
-    return figure
-
-
 def titled(title: str, subtitle: Optional[str] = None) -> str:
     """Title with an optional grey subtitle line."""
     if subtitle is None:
@@ -194,14 +160,7 @@ def titled(title: str, subtitle: Optional[str] = None) -> str:
     return f"<b>{title}</b><br><span style='font-size:13px;color:{INK_SECONDARY}'>{subtitle}</span>"
 
 
-def show_source(python_object: object) -> None:
-    """Display a class or function's source with syntax highlighting.
-
-    Graders only read the exported HTML, so code that lives in Lib/ or Models/ has to be shown this way.
-    """
-    from IPython.display import Code, display
-
-    display(Code(inspect.getsource(python_object), language="python"))
+# ----- metric charts -----
 
 
 def training_history_table(history: TrainingHistory) -> pd.DataFrame:
@@ -217,279 +176,6 @@ def training_history_table(history: TrainingHistory) -> pd.DataFrame:
     )
 
 
-# ----- metric charts -----
-
-
-def _shade_walk_forward(figure: go.Figure, first_walk_forward_year: int, last_year: int, row=None, col=None) -> None:
-    subplot_position = {} if row is None else {"row": row, "col": col}
-    figure.add_vrect(
-        x0=first_walk_forward_year - 0.5,
-        x1=last_year + 0.5,
-        fillcolor=SHADED_PERIOD,
-        line_width=0,
-        layer="below",
-        **subplot_position,
-    )
-
-
-def plot_metric_timeline(
-    metrics_by_year: pd.DataFrame,
-    series: Sequence[tuple[str, str, str]],
-    metric_column: str = "mean_row_auc",
-    title: str = "How well each model ranks the next exports",
-    subtitle: Optional[str] = None,
-    y_title: str = "Mean AUC per country",
-    first_walk_forward_year: Optional[int] = None,
-    reference_values: Optional[pd.Series] = None,
-    reference_label: str = "Random guessing",
-) -> go.Figure:
-    """Lines across label years for up to 8 chosen (model, update policy, legend label) series.
-
-    `reference_values` (indexed by label year) adds a dashed grey line, e.g. what random guessing scores.
-    """
-    if len(series) > len(CATEGORICAL_COLORS):
-        raise ValueError("At most 8 series: fold the rest into another chart.")
-    figure = go.Figure()
-    last_year = int(metrics_by_year["label_year"].max())
-    if first_walk_forward_year is not None:
-        _shade_walk_forward(figure, first_walk_forward_year, last_year)
-        figure.add_annotation(
-            x=first_walk_forward_year - 0.4, y=1.02, yref="paper", xanchor="left", showarrow=False,
-            text="walk-forward: models may learn each year", font=dict(color=INK_SECONDARY, size=12),
-        )
-
-    for series_position, (model_name, update_policy, legend_label) in enumerate(series):
-        run_metrics = metrics_by_year[
-            (metrics_by_year["model"] == model_name) & (metrics_by_year["update_policy"] == update_policy)
-        ].sort_values("label_year")
-        figure.add_trace(
-            go.Scatter(
-                x=run_metrics["label_year"],
-                y=run_metrics[metric_column],
-                mode="lines+markers",
-                name=legend_label,
-                line=dict(color=CATEGORICAL_COLORS[series_position]),
-                marker=dict(color=CATEGORICAL_COLORS[series_position]),
-                hovertemplate=f"{legend_label}<br>%{{x}}: %{{y:.3f}}<extra></extra>",
-            )
-        )
-    if reference_values is not None:
-        figure.add_trace(
-            go.Scatter(
-                x=reference_values.index,
-                y=reference_values.to_numpy(),
-                mode="lines",
-                name=reference_label,
-                line=dict(color=NEUTRAL_MARK, width=2, dash="dash"),
-                hovertemplate=f"{reference_label}<br>%{{x}}: %{{y:.3f}}<extra></extra>",
-            )
-        )
-    figure.update_layout(
-        title=titled(title, subtitle),
-        xaxis=dict(title="Label year", dtick=1),
-        yaxis=dict(title=y_title, rangemode="tozero" if reference_values is not None else "normal"),
-        hovermode="x unified",
-    )
-    return figure
-
-
-def plot_policy_comparison(
-    metrics_by_year: pd.DataFrame,
-    model_names: Sequence[str],
-    model_labels: Sequence[str],
-    metric_column: str = "mean_row_auc",
-    first_walk_forward_year: Optional[int] = None,
-    title: str = "Does learning from each new year help?",
-    subtitle: Optional[str] = "frozen = trained once; refit = retrained from scratch; adaptive = warm start / recent years weigh more",
-    y_title: str = "Mean AUC per row",
-) -> go.Figure:
-    """Small multiples: one panel per trainable model, one line per update policy (same colour per policy)."""
-    figure = make_subplots(rows=1, cols=len(model_names), subplot_titles=list(model_labels), shared_yaxes=True)
-    last_year = int(metrics_by_year["label_year"].max())
-    for column_position, model_name in enumerate(model_names, start=1):
-        if first_walk_forward_year is not None:
-            _shade_walk_forward(figure, first_walk_forward_year, last_year, row=1, col=column_position)
-        for update_policy, policy_color in POLICY_COLORS.items():
-            run_metrics = metrics_by_year[
-                (metrics_by_year["model"] == model_name) & (metrics_by_year["update_policy"] == update_policy)
-            ].sort_values("label_year")
-            figure.add_trace(
-                go.Scatter(
-                    x=run_metrics["label_year"],
-                    y=run_metrics[metric_column],
-                    mode="lines+markers",
-                    name=update_policy,
-                    legendgroup=update_policy,
-                    showlegend=column_position == 1,
-                    line=dict(color=policy_color),
-                    marker=dict(color=policy_color),
-                    hovertemplate=f"{update_policy}<br>%{{x}}: %{{y:.3f}}<extra></extra>",
-                ),
-                row=1,
-                col=column_position,
-            )
-        figure.update_xaxes(dtick=2, row=1, col=column_position)
-    figure.update_layout(title=titled(title, subtitle), hovermode="x unified")
-    figure.update_yaxes(title_text=y_title, row=1, col=1)
-    return figure
-
-
-def plot_horizontal_bars(
-    table: pd.DataFrame,
-    label_column: str,
-    value_column: str,
-    title: str,
-    subtitle: Optional[str] = None,
-    value_format: str = ".3f",
-    x_title: Optional[str] = None,
-    highlight_labels: Sequence[str] = (),
-) -> go.Figure:
-    """Ranked horizontal bars in one colour; optional highlighted bars (e.g. the final model) in slot 2."""
-    ordered = table.sort_values(value_column)
-    bar_colors = [
-        CATEGORICAL_COLORS[1] if label in highlight_labels else CATEGORICAL_COLORS[0] for label in ordered[label_column]
-    ]
-    figure = go.Figure(
-        go.Bar(
-            x=ordered[value_column],
-            y=ordered[label_column],
-            orientation="h",
-            marker=dict(color=bar_colors, cornerradius=4),
-            width=0.6,
-            text=[f"{value:{value_format}}" for value in ordered[value_column]],
-            textposition="outside",
-            textfont=dict(color=INK_PRIMARY),
-            cliponaxis=False,
-            hovertemplate="%{y}: %{x:" + value_format + "}<extra></extra>",
-        )
-    )
-    figure.add_vline(x=0, line_color=AXIS_LINE, line_width=1)
-    figure.update_layout(
-        title=titled(title, subtitle),
-        xaxis=dict(title=x_title or value_column.replace("_", " ")),
-        yaxis=dict(title=None),
-        height=max(320, 42 * len(ordered) + 140),
-        showlegend=False,
-    )
-    return figure
-
-
-def plot_training_history(
-    history_table: pd.DataFrame,
-    title: str = "BPR early stopping",
-    loss_title: str = "Training loss",
-    validation_title: str = "Validation score",
-) -> go.Figure:
-    """Training loss and validation score per epoch, with the selected epoch marked."""
-    selected_epoch = int(history_table.loc[history_table["is_selected_epoch"], "epoch"].iloc[0])
-    figure = make_subplots(rows=1, cols=2, subplot_titles=[loss_title, validation_title])
-    figure.add_trace(
-        go.Scatter(x=history_table["epoch"], y=history_table["training_loss"], mode="lines",
-                   line=dict(color=CATEGORICAL_COLORS[0]), showlegend=False,
-                   hovertemplate="epoch %{x}: %{y:.3f}<extra></extra>"),
-        row=1, col=1,
-    )
-    figure.add_trace(
-        go.Scatter(x=history_table["epoch"], y=history_table["validation_score"], mode="lines",
-                   line=dict(color=CATEGORICAL_COLORS[0]), showlegend=False,
-                   hovertemplate="epoch %{x}: %{y:.3f}<extra></extra>"),
-        row=1, col=2,
-    )
-    for column_position in (1, 2):
-        figure.add_vline(x=selected_epoch, line_color=INK_SECONDARY, line_width=1, row=1, col=column_position)
-    figure.add_annotation(x=selected_epoch, y=0.03, yref="y2 domain", xref="x2", text=f"selected epoch {selected_epoch}",
-                          showarrow=False, xanchor="left", yanchor="bottom", xshift=4, font=dict(color=INK_SECONDARY, size=12))
-    figure.update_xaxes(title_text="Epoch")
-    figure.update_layout(title=titled(title, "the validation score peaks while the training loss keeps falling"), height=380)
-    return figure
-
-
-def plot_split_overview(split_description: pd.DataFrame, title: str = "How rare is a lasting new export?") -> go.Figure:
-    """Positive rate per label year, coloured by split (train / validation / test)."""
-    figure = go.Figure()
-    split_order = ["train", "train (final refit only)", "validation", "test"]
-    present_splits = [split_name for split_name in split_order if (split_description["split"] == split_name).any()]
-    for split_position, split_name in enumerate(present_splits):
-        split_rows = split_description[split_description["split"] == split_name]
-        figure.add_trace(
-            go.Bar(
-                x=split_rows["label_year"],
-                y=split_rows["positive_rate"] * 100,
-                name=split_name,
-                marker=dict(color=CATEGORICAL_COLORS[split_position], cornerradius=4),
-                customdata=split_rows[["positives", "candidates"]],
-                hovertemplate="%{x}: %{y:.2f}% (%{customdata[0]:,} of %{customdata[1]:,} candidates)<extra></extra>",
-            )
-        )
-    figure.update_layout(
-        title=titled(title, "share of candidates that become lasting competitive exports"),
-        xaxis=dict(title="Label year", dtick=1),
-        yaxis=dict(title="Positive rate (%)"),
-        bargap=0.35,
-    )
-    return figure
-
-
-def plot_reliability(calibration: pd.DataFrame, title: str, subtitle: Optional[str] = None) -> go.Figure:
-    """Predicted probability vs how often it actually happened, per probability band (bubble size = candidates)."""
-    bands = (
-        calibration.assign(weighted_probability=calibration["mean_probability"] * calibration["candidates"])
-        .groupby("band", sort=False)
-        .agg(weighted_probability=("weighted_probability", "sum"), positives=("positives", "sum"), candidates=("candidates", "sum"))
-        .reset_index()
-    )
-    bands["mean_probability"] = bands["weighted_probability"] / bands["candidates"]
-    bands["observed_rate"] = bands["positives"] / bands["candidates"]
-    bands = bands.sort_values("mean_probability")
-    figure = go.Figure()
-    upper = max(bands["mean_probability"].max(), bands["observed_rate"].max()) * 110
-    figure.add_trace(go.Scatter(x=[0, upper], y=[0, upper], mode="lines", name="Perfect calibration",
-                                line=dict(color=NEUTRAL_MARK, dash="dash", width=2), hoverinfo="skip"))
-    figure.add_trace(go.Scatter(
-        x=bands["mean_probability"] * 100, y=bands["observed_rate"] * 100, mode="lines+markers", name="Final model",
-        line=dict(color=CATEGORICAL_COLORS[0]),
-        marker=dict(color=CATEGORICAL_COLORS[0], size=8 + 22 * np.sqrt(bands["candidates"] / bands["candidates"].max())),
-        customdata=np.stack([bands["band"], bands["candidates"]], axis=1),
-        hovertemplate="probability band %{customdata[0]}<br>predicted %{x:.1f}% · happened %{y:.1f}%"
-                      "<br>%{customdata[1]:,} candidates<extra></extra>",
-    ))
-    figure.update_layout(title=titled(title, subtitle), xaxis=dict(title="Predicted probability (%)", rangemode="tozero"),
-                         yaxis=dict(title="Share that happened (%)", rangemode="tozero"))
-    return figure
-
-
-def plot_precision_recall_tradeoff(
-    curve: pd.DataFrame,
-    title: str,
-    subtitle: Optional[str] = None,
-    marked_points: Sequence[tuple[str, float, float]] = (),
-) -> go.Figure:
-    """Share of predictions that came true vs share of new exports caught, as the threshold moves (one line per group).
-
-    `marked_points`: (label, recall, precision) for decision rules to compare, e.g. the chosen threshold and top-10 lists.
-    """
-    figure = go.Figure()
-    for group_position, (group_name, group_curve) in enumerate(curve.groupby("group", sort=False)):
-        group_curve = group_curve.sort_values("threshold")
-        figure.add_trace(go.Scatter(
-            x=group_curve["recall"] * 100, y=group_curve["precision"] * 100, mode="lines", name=group_name,
-            line=dict(color=CATEGORICAL_COLORS[group_position]), customdata=group_curve[["threshold", "predictions"]],
-            hovertemplate=f"{group_name}<br>threshold %{{customdata[0]:.1%}}: %{{customdata[1]:,}} predictions"
-                          "<br>%{x:.1f}% caught · %{y:.1f}% correct<extra></extra>",
-        ))
-    for point_position, (label, recall, precision) in enumerate(marked_points):
-        figure.add_trace(go.Scatter(
-            x=[recall * 100], y=[precision * 100], mode="markers+text", name=label, text=[label], textposition="top center",
-            textfont=dict(color=INK_PRIMARY, size=12),
-            marker=dict(size=12, symbol=("star" if point_position == 0 else "square"), color=INK_PRIMARY,
-                        line=dict(width=2, color=SURFACE)),
-            hovertemplate=f"{label}<br>%{{x:.1f}}% caught · %{{y:.1f}}% correct<extra></extra>",
-        ))
-    figure.update_layout(title=titled(title, subtitle), xaxis=dict(title="New exports caught (recall, %)", rangemode="tozero"),
-                         yaxis=dict(title="Predictions that came true (precision, %)", rangemode="tozero"))
-    return figure
-
-
 def plot_country_metric_map(
     country_values: pd.DataFrame,
     value_column: str,
@@ -497,21 +183,82 @@ def plot_country_metric_map(
     subtitle: Optional[str] = None,
     color_title: Optional[str] = None,
     country_names: Optional[pd.Series] = None,
+    hover_texts: Optional[pd.Series] = None,
+    value_range: Optional[tuple[float, float]] = None,
+    value_suffix: str = "",
 ) -> go.Figure:
-    """Choropleth of one value per country (`country_code` column with ISO3 codes), single-hue blue ramp."""
+    """Choropleth of one value per country (`country_code` column with ISO3 codes), single-hue blue ramp.
+
+    `hover_texts` (one per row) replaces the default "country: value" tooltip; `value_range` fixes the colour scale
+    (values above its top share the darkest colour, so one tiny country cannot wash out the rest).
+    """
     hover_names = country_values["country_code"] if country_names is None else country_values["country_code"].map(country_names).fillna(country_values["country_code"])
+    colorbar = dict(title=dict(text=color_title or value_column.replace("_", " "), font=dict(color=INK_SECONDARY)),
+                    thickness=12, len=0.6, outlinewidth=0, tickfont=dict(color=INK_SECONDARY), ticksuffix=value_suffix)
+    color_limits = {} if value_range is None else dict(zmin=value_range[0], zmax=value_range[1])
     figure = go.Figure(
         go.Choropleth(
             locations=country_values["country_code"],
             z=country_values[value_column],
-            text=hover_names,
+            text=hover_names if hover_texts is None else hover_texts,
             colorscale=[[position / (len(SEQUENTIAL_BLUE) - 1), color] for position, color in enumerate(SEQUENTIAL_BLUE)],
             marker_line_color=SURFACE,
             marker_line_width=0.5,
-            colorbar=dict(title=dict(text=color_title or value_column.replace("_", " "), font=dict(color=INK_SECONDARY)),
-                          thickness=12, len=0.6, outlinewidth=0, tickfont=dict(color=INK_SECONDARY)),
-            hovertemplate="%{text}: %{z:.3f}<extra></extra>",
+            colorbar=colorbar,
+            hovertemplate=("%{text}: %{z:.3f}<extra></extra>" if hover_texts is None else "%{text}<extra></extra>"),
+            **color_limits,
         )
     )
     figure.update_layout(title=titled(title, subtitle), height=520, margin=dict(l=10, r=10, t=80, b=10))
+    return figure
+
+
+# ----- what became of the new exports -----
+
+# Ordered from "guessed" to "missed": one hue, dark to light, then neutral grey for the rest (sequential, not categorical)
+OUTCOME_SEGMENTS = (
+    ("predicted_correctly", "Guessed correctly (in our predictions)", SEQUENTIAL_BLUE[5]),
+    ("ranked_high_not_predicted", "Not predicted, but in the country's top {ranked_high_within}", SEQUENTIAL_BLUE[2]),
+    ("ranked_lower", "Ranked lower", BACKGROUND_MARK),
+)
+
+
+def plot_new_export_outcomes_by_year(
+    yearly_outcomes: pd.DataFrame,
+    title: str,
+    subtitle: Optional[str] = None,
+    ranked_high_within: int = 50,
+    horizon_years: int = 3,
+) -> go.Figure:
+    """One stacked bar per check year: that year's new exports, split by how close the forecast came.
+
+    `yearly_outcomes` is indexed by label year with the columns of insights.new_export_outcomes (summed per year).
+    The tooltip also gives the predictions made and the correct guesses random lists would have got.
+    """
+    years = yearly_outcomes.index.to_numpy()
+    figure = go.Figure()
+    context = np.column_stack([
+        yearly_outcomes["new_exports"], yearly_outcomes["predictions"], yearly_outcomes["expected_by_chance"],
+    ])
+    for column, label_template, color in OUTCOME_SEGMENTS:
+        label = label_template.format(ranked_high_within=ranked_high_within)
+        shares = yearly_outcomes[column] / yearly_outcomes["new_exports"].where(yearly_outcomes["new_exports"] > 0)
+        figure.add_trace(
+            go.Bar(
+                x=years, y=yearly_outcomes[column], name=label,
+                marker=dict(color=color, line=dict(color=SURFACE, width=2)),
+                customdata=np.column_stack([shares * 100, context]),
+                hovertemplate=(f"<b>%{{x}}</b> · {label}<br>%{{y:,.0f}} of %{{customdata[1]:,.0f}} new exports "
+                               "(%{customdata[0]:.0f}%)<br>%{customdata[2]:,.0f} predictions made · "
+                               "random lists: %{customdata[3]:.1f} correct<extra></extra>"),
+            )
+        )
+    figure.update_layout(
+        title=titled(title, subtitle),
+        barmode="stack", barcornerradius=4, bargap=0.35,
+        xaxis=dict(title=f"Check year (forecast made {horizon_years} years earlier)", dtick=1),
+        yaxis=dict(title="New strong exports"),
+        legend=dict(traceorder="normal"),
+        height=480,
+    )
     return figure

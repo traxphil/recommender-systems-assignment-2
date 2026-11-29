@@ -141,6 +141,8 @@ def records_to_tables(
     expected_rates: Optional[dict] = None,
     budget_share: Optional[float] = None,
     row_groups: Optional[dict[str, np.ndarray]] = None,
+    row_rates: Optional[dict] = None,
+    recorded_budget_shares: Sequence[float] = (),
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Turn walk-forward output into (metrics per label year, metrics per row entity and year, calibration bins,
     metrics per row group and year).
@@ -148,7 +150,9 @@ def records_to_tables(
     With a decision rule, every year also gets the threshold metrics (predictions = probability >= threshold),
     every row entity its number of predictions and hits, and the calibration table the observed rate per
     probability band. `row_groups` (name -> boolean mask over the row entities, e.g. MSCI World countries) adds
-    the same metrics computed on each group's candidates only (empty table without groups).
+    the same metrics computed on each group's candidates only (empty table without groups). `row_rates` (label year
+    -> expected rate per row entity) splits a prediction budget over the row entities (Section 1: per country);
+    `recorded_budget_shares` adds the predictions and hits of budgets of those sizes (e.g. 1x, 2x, 3x) for comparison.
     """
     yearly_rows, row_tables, calibration_tables, group_rows = [], [], [], []
     for record in records:
@@ -162,10 +166,17 @@ def records_to_tables(
             # Staged forecast: shift the calibrated probabilities to the base rate stage 1 expects for this year
             calibrated = decision_rule.probabilities(record.scores)
             expected_rate = (expected_rates or {}).get(record.label_year)
+            row_rate = (row_rates or {}).get(record.label_year)
             probabilities = adjust_probabilities(calibrated, decision_rule.validation_base_rate, expected_rate)
             predicted, unadjusted_predicted = decision_masks(
-                decision_rule, record.scores, probabilities, calibrated, expected_rate, budget_share
+                decision_rule, record.scores, probabilities, calibrated, expected_rate, budget_share, row_indices, row_rate
             )
+            for share in recorded_budget_shares:
+                share_mask, _ = decision_masks(decision_rule, record.scores, probabilities, calibrated, expected_rate,
+                                               share, row_indices, row_rate)
+                share_metrics = prediction_metrics(record.labels, share_mask)
+                yearly_metrics[f"budget_{share:g}x_predictions"] = share_metrics["predictions"]
+                yearly_metrics[f"budget_{share:g}x_hits"] = share_metrics["hits"]
             unadjusted = prediction_metrics(record.labels, unadjusted_predicted)
             threshold_rule = threshold_metrics(record.labels, probabilities, decision_rule.threshold)
             yearly_metrics.update({
@@ -236,6 +247,7 @@ def forecast_table(
     minimum_saved_probability: float = 0.01,
     expected_rates: Optional[dict] = None,
     budget_share: Optional[float] = None,
+    row_rates: Optional[dict] = None,
 ) -> pd.DataFrame:
     """Forecast rows worth keeping for figures: every positive, every candidate at or above the saved-probability
     floor (or the threshold, if lower), the top-k per row and optionally the top-k overall.
@@ -262,7 +274,8 @@ def forecast_table(
             calibrated = decision_rule.probabilities(record.scores)
             expected_rate = (expected_rates or {}).get(record.label_year)
             probabilities = adjust_probabilities(calibrated, decision_rule.validation_base_rate, expected_rate)
-            predicted, _ = decision_masks(decision_rule, record.scores, probabilities, calibrated, expected_rate, budget_share)
+            predicted, _ = decision_masks(decision_rule, record.scores, probabilities, calibrated, expected_rate, budget_share,
+                                          record.candidates.country_indices, (row_rates or {}).get(record.label_year))
             predictions["probability"] = probabilities
             predictions["predicted"] = predicted
             is_kept |= predictions["predicted"] | (predictions["probability"] >= min(minimum_saved_probability, decision_rule.threshold))
@@ -279,19 +292,70 @@ def decision_masks(
     calibrated: np.ndarray,
     expected_rate: Optional[float],
     budget_share: Optional[float],
+    row_indices: Optional[np.ndarray] = None,
+    row_rate: Optional[np.ndarray] = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """(predicted, predicted without stage 1) for one year's candidates.
 
     Threshold mode (budget_share None): probability >= the validation-chosen threshold.
-    Budget mode: the top N candidates, N = budget_share x expected positives (stage 1); without stage 1 the
-    validation-years rate takes the place of the expected rate.
+    Budget mode: N = budget_share x expected positives (stage 1; without stage 1 the validation-years rate takes the
+    place of the expected rate). Without `row_rate`: the N best candidates overall. With `row_rate` (expected rate per
+    row entity, e.g. each country's past success rate): N is split over the rows in proportion to candidates x rate,
+    and each row predicts its own best candidates.
     """
     if budget_share is None:
         return probabilities >= decision_rule.threshold, calibrated >= decision_rule.threshold
     reference_rate = decision_rule.validation_base_rate if np.isfinite(decision_rule.validation_base_rate) else 0.0
     rate = expected_rate if expected_rate is not None else reference_rate
-    return (top_count_mask(scores, int(round(budget_share * rate * len(scores)))),
-            top_count_mask(scores, int(round(budget_share * reference_rate * len(scores)))))
+    return (budget_mask(scores, int(round(budget_share * rate * len(scores))), row_indices, row_rate),
+            budget_mask(scores, int(round(budget_share * reference_rate * len(scores))), row_indices, row_rate))
+
+
+def allocate_budget(total: int, weights: np.ndarray, capacities: np.ndarray) -> np.ndarray:
+    """Split `total` predictions over rows in proportion to `weights` (largest remainders get the rounding), at most
+    `capacities` per row; what a full row cannot take goes to the others."""
+    weights = np.asarray(weights, dtype=float)
+    capacities = np.asarray(capacities, dtype=int)
+    allocation = np.zeros(len(weights), dtype=int)
+    remaining = int(min(total, capacities.sum()))
+    active = (weights > 0) & (capacities > 0)
+    while remaining > 0 and active.any():
+        shares = np.where(active, remaining * weights / weights[active].sum(), 0.0)
+        whole = np.floor(shares).astype(int)
+        leftover = remaining - int(whole.sum())
+        active_positions = np.flatnonzero(active)
+        by_remainder = active_positions[np.argsort(-(shares - whole)[active_positions], kind="stable")]
+        whole[by_remainder[:leftover]] += 1
+        taken = np.minimum(whole, capacities - allocation)
+        allocation += taken
+        remaining -= int(taken.sum())
+        active &= allocation < capacities
+        if taken.sum() == 0:
+            break
+    return allocation
+
+
+def budget_mask(scores: np.ndarray, count: int, row_indices: Optional[np.ndarray] = None,
+                row_rate: Optional[np.ndarray] = None) -> np.ndarray:
+    """The `count` best candidates overall, or, with `row_rate`, split over the rows (see decision_masks)."""
+    if row_rate is None or row_indices is None:
+        return top_count_mask(scores, count)
+    row_count = max(int(row_indices.max()) + 1 if len(row_indices) else 0, len(row_rate))
+    candidates_per_row = np.bincount(row_indices, minlength=row_count)
+    rates = np.zeros(row_count)
+    rates[: len(row_rate)] = np.nan_to_num(np.asarray(row_rate, dtype=float))
+    weights = candidates_per_row * rates
+    if weights.sum() <= 0:
+        return top_count_mask(scores, count)
+    allocation = allocate_budget(count, weights, candidates_per_row)
+    order = np.lexsort((-np.asarray(scores, dtype=float), row_indices))  # by row, best score first
+    sorted_rows = row_indices[order]
+    group_starts = np.flatnonzero(np.r_[True, sorted_rows[1:] != sorted_rows[:-1]])
+    group_ids = np.cumsum(np.r_[True, sorted_rows[1:] != sorted_rows[:-1]]) - 1
+    rank_in_row = np.arange(len(order)) - group_starts[group_ids]  # 0 = the row's best candidate
+    predicted = np.zeros(len(scores), dtype=bool)
+    predicted[order] = rank_in_row < allocation[sorted_rows]
+    return predicted
 
 
 # ----- What random guessing would score (the honest reference for rare positives) -----
@@ -335,53 +399,3 @@ def random_guessing_reference(metrics_by_row: pd.DataFrame, top_k: int = 10) -> 
         random_mean_precision_at_k=("random_precision_at_k", "mean"),
         random_hits_in_row_top_k=("random_hits", "sum"),
     )
-
-
-# ----- What happened to the "wrong" predictions? (post-hoc analysis; looks at years after the check on purpose) -----
-
-WRONG_PREDICTION_OUTCOMES = (
-    "Reached the threshold, but did not last",
-    "Reached the threshold after the check year",
-    "Grew to half the threshold or more",
-    "No sign of it",
-)
-
-
-def explain_wrong_predictions(
-    predictions: pd.DataFrame,
-    panel,
-    horizon_years: int,
-    competitive_threshold: float = 1.0,
-    growth_threshold: Optional[float] = None,
-) -> pd.DataFrame:
-    """Every prediction (rows of `predictions`) that did not count as a positive, labelled with what happened instead.
-
-    In order: reached the threshold at some point between origin and check year but did not stay there
-    (the label needs two years in a row); reached it only after the check year; grew to at least half the
-    threshold; nothing. Uses the full panel, i.e. data after the check year, so it is analysis only.
-    """
-    growth_threshold = competitive_threshold / 2 if growth_threshold is None else growth_threshold
-    wrong = predictions[~predictions["happened"]].copy()
-    full_view = panel.up_to(panel.last_year)
-    row_positions = {code: position for position, code in enumerate(panel.country_codes)}
-    column_positions = {code: position for position, code in enumerate(panel.product_codes)}
-    wrong["outcome"] = WRONG_PREDICTION_OUTCOMES[-1]
-
-    for label_year, year_rows in wrong.groupby("label_year"):
-        origin_year = int(label_year) - horizon_years
-        pairs = (year_rows["row_code"].map(row_positions).to_numpy(), year_rows["column_code"].map(column_positions).to_numpy())
-
-        def highest_rca(first_year: int, last_year: int) -> np.ndarray:
-            if first_year > last_year:
-                return np.zeros(len(year_rows))
-            return np.max([full_view.rca(year)[pairs] for year in range(first_year, last_year + 1)], axis=0)
-
-        until_check = highest_rca(origin_year + 1, int(label_year))
-        after_check = highest_rca(int(label_year) + 1, panel.last_year)
-        outcome = np.select(
-            [until_check >= competitive_threshold, after_check >= competitive_threshold, until_check >= growth_threshold],
-            list(WRONG_PREDICTION_OUTCOMES[:3]),
-            default=WRONG_PREDICTION_OUTCOMES[3],
-        )
-        wrong.loc[year_rows.index, "outcome"] = outcome
-    return wrong

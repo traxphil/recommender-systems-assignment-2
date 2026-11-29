@@ -29,10 +29,16 @@ colonial ties, GDP), the Global Sanctions Data Base and the World Uncertainty In
 They feed a second boosted-tree model; the final ensemble includes it, and a trade-only ensemble is kept next to it
 to measure what the external data add. Every source is optional: without the files, the trade models run alone.
 
-Decisions: every model's scores are calibrated into probabilities on the validation years, and a candidate counts
-as a prediction when its probability reaches a threshold chosen on the validation years (Lib/calibration.py):
-the best F1 for new exports; for new trade links precision comes first (best F0.5 among thresholds backed by at least
-10 validation predictions). Ranking metrics (AUC, average precision) are reported as well; they need no threshold.
+Decisions: every model's scores are calibrated into probabilities on the validation years (Lib/calibration.py) and
+shifted to the share of new exports / links stage 1 expects (Lib/level_adjustment.py). Both sections then predict a
+budget, recall first: SECTION1_PREDICTION_BUDGET_SHARE / SECTION2_PREDICTION_BUDGET_SHARE x the expected number.
+Section 1 splits it over the countries by their expected new exports (each country's past success rate x its
+candidates), Section 2 per product. The earlier thresholds (best F1; for links precision first) and budgets of 1x, 2x
+and 3x are recorded for comparison.
+
+Ensemble weights (models_trade/rank_ensemble.py): Section 1 searches them on its validation years and pulls them
+halfway towards equal weights; Section 2 mixes a search over all five products' validation years with each product's
+own search (partial pooling, BPR included). A second ensemble keeps the earlier rule for comparison.
 
 Ideas from the export-forecasting literature (Task 1): boosted trees per product on the whole export basket,
 trained with the forecast country left out (Albora et al. 2023; compact inputs as in Fessina et al. 2024), Sapling
@@ -47,6 +53,16 @@ learns from new links in ~30 products at once (models_trade/pooled_link_trees.py
 agreement between its members (models_trade/rank_ensemble.py).
 """
 from __future__ import annotations
+
+# ===== How many predictions =====
+# Each section predicts its share x as many new exports / trade links as stage 1 expects for the year: Section 1 split
+# over the countries by the new exports each can be expected to add, Section 2 per product. The lists for 1x, 2x and 3x
+# are recorded as well (ExperimentConfig.recorded_budget_shares). Change them here, or for one run:
+# ExperimentConfig(task1_prediction_budget_share=..., task3_prediction_budget_share=...).
+# Run of 29 Nov (check years 2017-2024): Section 1 precision stays ~2% from 1x to 3x, so 3x finds ~1.6x as many new
+# exports as 1.6x at the same F1; Section 2 precision stays ~9-10% up to 2x and falls after it (F1 best at about 2x).
+SECTION1_PREDICTION_BUDGET_SHARE = 3.0  # new exports
+SECTION2_PREDICTION_BUDGET_SHARE = 2.0  # new trade links
 
 import copy
 import json
@@ -75,7 +91,7 @@ from Lib.external_data import (
     describe_external_signals,
     find_external_files,
 )
-from Lib.level_adjustment import choose_level_rule, forecast_base_rate, yearly_base_rates
+from Lib.level_adjustment import choose_level_rule, forecast_base_rate, row_success_rates, yearly_base_rates
 from Lib.evaluation import forecast_table, random_guessing_reference, records_to_tables, summarize_ranking_metrics
 from Lib.plotting import training_history_table
 from Lib.rca_panel import RcaPanel, build_link_panel, build_rca_panel, link_thresholds, scatter_to_dense
@@ -115,6 +131,7 @@ from models_trade import (
     choose_ensemble_weights,
 )
 from models_trade.gradient_boosting import DEFAULT_PARAMETER_GRID, SMALL_DATA_PARAMETER_GRID
+from models_trade.rank_ensemble import choose_pooled_ensemble_weights, equal_weights, mix_weights
 from models_news import (
     NEWS_MODEL_NAME,
     CountryContextFeatures,
@@ -136,6 +153,7 @@ TASK1_NAME = "task1_new_exports"
 TASK3_NAME = "task3_new_trade_links"
 FINAL_ENSEMBLE_NAME = "rank_ensemble"
 TRADE_ENSEMBLE_NAME = "rank_ensemble_trade"  # built only when external signals are loaded
+PREVIOUS_RULE_ENSEMBLE_NAME = "rank_ensemble_previous_rule"  # the earlier weighting rule, for comparison
 BPR_FACTOR_COUNTS_TO_TRY = (16, 32, 64)
 
 # Task 3 product groups: HS92 code prefixes (6-digit detail where it matters, e.g. LNG vs pipeline gas)
@@ -196,6 +214,7 @@ TASK1_DISPLAY_NAMES = {
     "trade_agreement_market_access": "Demand inside trade agreements",
     "rank_ensemble_trade": "Ensemble without external data",
     "rank_ensemble": "Ensemble (final model)",
+    "rank_ensemble_previous_rule": "Ensemble, earlier weighting rule",
     "export_basket_trees": "Export-basket trees per product",
     "sapling_similarity": "Sapling Similarity CF",
     "appearance_density": "Directed appearance density",
@@ -263,6 +282,7 @@ TASK3_DISPLAY_NAMES = {
     "gravity_expected_flow": "Gravity: expected flow",
     "rank_ensemble_trade": "Ensemble without external data",
     "rank_ensemble": "Ensemble (final model)",
+    "rank_ensemble_previous_rule": "Ensemble, earlier weighting rule",
     "common_trade_partners": "Common trade partners",
     "adamic_adar_trade_partners": "Common partners (Adamic-Adar)",
     "product_resource_allocation": "Paths via similar exporters",
@@ -383,6 +403,14 @@ class ExperimentConfig:
     task3_level_rule: str = "auto"
     first_level_evaluation_year: int = 2005  # stage-1 rules are compared on check years 2005 .. first test origin
 
+    # Section 1 decisions: "budget" = SECTION1_PREDICTION_BUDGET_SHARE x the new exports stage 1 expects, split over the
+    # countries by the new exports each can be expected to add (task1_budget_per_country; else the best overall);
+    # "threshold" = the earlier rule (best F1 on the validation years), which is recorded either way
+    task1_decision_mode: str = "budget"
+    task1_prediction_budget_share: float = SECTION1_PREDICTION_BUDGET_SHARE
+    task1_budget_per_country: bool = True
+    recorded_budget_shares: tuple[float, ...] = (1.0, 2.0, 3.0)  # budgets also recorded for comparison (both sections)
+
     # Countries need >= $1bn average exports (Atlas country-profile rule); new exports need >= $1m
     minimum_average_country_exports_usd: float = 1e9
     minimum_new_export_value_usd: float = 1e6
@@ -408,6 +436,11 @@ class ExperimentConfig:
     task1_selection_metric: str = "mean_row_average_precision"
     task3_selection_metric: str = "global_average_precision"
     ensemble_weight_step: float = 0.1
+    # Section 1: the searched weights are pulled this share of the way towards equal weights (0 = as searched)
+    ensemble_weight_shrinkage: float = 0.5
+    # Section 2: each product keeps n / (n + k) of its own searched weights (n = its validation positives) and takes
+    # the rest from one search over all products' validation years; k = this pooling strength
+    task3_ensemble_pooling_strength: float = 100.0
     # Below this many validation positives a weight search overfits (e.g. LNG: ~55 positives), so the ensemble
     # averages the three supervised models with equal weights instead
     minimum_validation_positives_for_weight_search: int = 300
@@ -438,7 +471,7 @@ class ExperimentConfig:
     # task3_prediction_budget_share (2.0 = twice as many). "threshold": the precision-first threshold above.
     # Precision barely changes with the list size (8-12% for most sizes), so a larger budget mainly finds more links.
     task3_decision_mode: str = "budget"
-    task3_prediction_budget_share: float = 1.0
+    task3_prediction_budget_share: float = SECTION2_PREDICTION_BUDGET_SHARE
     # Ensemble score = (1 - a) x mean rank + a x lowest member rank: high only when all members agree
     task3_ensemble_agreement_weight: float = 0.5
     # Trade links between every country and territory in the country-pair data (~230), not only the Task 1 panel:
@@ -827,6 +860,7 @@ class TaskModelSetup:
     ensemble_agreement_weight: float = 0.0
     pooled_model: Optional[PooledLinkTrees] = None  # Task 3: one model shared by all products
     basket_tree_candidates: list = field(default_factory=list)  # Task 1: unfitted ExportBasketTrees, one per setting
+    ensemble_weighting: str = "shrunk"  # "shrunk" (Section 1), "partially_pooled" (Section 2), "previous"
 
 
 def create_task1_memory_models(
@@ -934,6 +968,7 @@ def create_task1_setup(
         selection_metric=config.task1_selection_metric,
         news_table=news_table,
         basket_tree_candidates=create_task1_basket_tree_candidates(config),
+        ensemble_weighting="shrunk",
     )
 
 
@@ -996,6 +1031,11 @@ def create_task3_link_feature_tables(
     return trade_table, trade_and_news_feature_table(trade_table, news_components)
 
 
+def task1_budget_share(config: ExperimentConfig) -> Optional[float]:
+    """Section 1: share of the expected new exports to predict (budget mode), or None for the best-F1 threshold."""
+    return config.task1_prediction_budget_share if config.task1_decision_mode == "budget" else None
+
+
 def task3_budget_share(config: ExperimentConfig) -> Optional[float]:
     """Share of the expected new links to predict (budget mode), or None for the threshold rule."""
     return config.task3_prediction_budget_share if config.task3_decision_mode == "budget" else None
@@ -1030,6 +1070,7 @@ def create_task3_setup(
         decision_settings=task3_decision_settings(config),
         ensemble_agreement_weight=config.task3_ensemble_agreement_weight,
         pooled_model=pooled_model,
+        ensemble_weighting="partially_pooled",
     )
 
 
@@ -1080,73 +1121,81 @@ def run_combiner_ablation(
     return ablation
 
 
-def train_models(
-    config: ExperimentConfig,
-    panel: RcaPanel,
-    splits: DatasetSplits,
-    setup: TaskModelSetup,
-) -> tuple[dict[str, ExportRecommender], pd.DataFrame, pd.DataFrame, dict[str, DecisionRule]]:
-    """Validate every model, tune the trainable ones, build the ensemble, choose decision rules, refit for testing.
+@dataclass
+class TrainingState:
+    """What the member training leaves for the ensembles and the decision rules (one section, or one product)."""
 
-    Order: memory models (evaluated only) -> BPR -> logistic combiner (+ ablation) -> gradient-boosted trees
-    -> sequence transformer -> rank ensemble (weights chosen on the validation years) -> one decision rule per
-    model (calibrated probabilities + F1-optimal threshold, from its validation-stage predictions).
-    Returns (models trained on everything known at the first test origin, validation table, ablation table,
-    decision rules by model name).
+    splits: DatasetSplits
+    setup: TaskModelSetup
+    trained_models: dict[str, ExportRecommender] = field(default_factory=dict)
+    validation_rows: list[dict] = field(default_factory=list)
+    validation_scores: dict[str, list[np.ndarray]] = field(default_factory=dict)  # ensemble members, validation stage
+    all_validation_predictions: dict[str, list[np.ndarray]] = field(default_factory=dict)  # every selected model
+    ablation: pd.DataFrame = field(default_factory=pd.DataFrame)
+    bpr_name: Optional[str] = None
+    members_trained: bool = False  # False when the training years hold no positives (supervised models skipped)
+    weight_searches: dict = field(default_factory=dict)  # member names -> search result (each search runs once)
+
+    @property
+    def validation_positive_count(self) -> int:
+        return sum(int(labeled_set.labels.sum()) for labeled_set in self.splits.validation_sets)
+
+    @property
+    def external_members(self) -> set[str]:
+        """Members that use external data: the news trees, and the pooled trees when their table includes it."""
+        return {NEWS_MODEL_NAME} | ({POOLED_MODEL_NAME} if self.setup.news_table is not None else set())
+
+
+def _validation_summary(config: ExperimentConfig, splits: DatasetSplits, predictions: Sequence[np.ndarray]) -> dict:
+    return pd.DataFrame([
+        summarize_ranking_metrics(labeled_set.labels, scores, labeled_set.candidates.country_indices, config.top_k)
+        for labeled_set, scores in zip(splits.validation_sets, predictions)
+    ]).mean(numeric_only=True).to_dict()
+
+
+def _add_validation_row(
+    config: ExperimentConfig, state: TrainingState, model_name: str, setting: str, selected: bool,
+    predictions: Sequence[np.ndarray],
+) -> None:
+    state.validation_rows.append(
+        {"model": model_name, "setting": setting, "selected": selected, **_validation_summary(config, state.splits, predictions)}
+    )
+    if selected:
+        state.all_validation_predictions[model_name] = list(predictions)
+
+
+def train_members(config: ExperimentConfig, panel: RcaPanel, splits: DatasetSplits, setup: TaskModelSetup) -> TrainingState:
+    """Validate every model and tune the trainable ones (the ensemble members), then refit them for testing.
+
+    Order: memory models (evaluated only) -> BPR -> logistic combiner (+ ablation) -> gradient-boosted trees (with and
+    without external data; Section 2 also the pooled trees; Section 1 also the export-basket trees) -> sequence
+    transformer. Every tried setting goes into the validation table; members keep their validation-stage scores for
+    the ensemble weights.
     """
     validation_view = panel.up_to(config.first_validation_origin_year)
     final_training_view = panel.up_to(config.first_test_origin_year)
     selection_metric = setup.selection_metric
-    validation_rows: list[dict] = []
-    trained_models: dict[str, ExportRecommender] = {}
-    validation_scores: dict[str, list[np.ndarray]] = {}  # validation-stage predictions of the ensemble members
-    all_validation_predictions: dict[str, list[np.ndarray]] = {}  # every selected model, for its decision rule
+    state = TrainingState(splits=splits, setup=setup)
 
     def validation_predictions(model: ExportRecommender) -> list[np.ndarray]:
         return [model.score(labeled_set.candidates, panel.up_to(labeled_set.origin_year)) for labeled_set in splits.validation_sets]
 
-    def summarize(predictions: Sequence[np.ndarray]) -> dict:
-        return pd.DataFrame([
-            summarize_ranking_metrics(labeled_set.labels, scores, labeled_set.candidates.country_indices, config.top_k)
-            for labeled_set, scores in zip(splits.validation_sets, predictions)
-        ]).mean(numeric_only=True).to_dict()
-
     def add_validation_row(model_name: str, setting: str, selected: bool, predictions: Sequence[np.ndarray]) -> None:
-        validation_rows.append({"model": model_name, "setting": setting, "selected": selected, **summarize(predictions)})
-        if selected:
-            all_validation_predictions[model_name] = list(predictions)
-
-    def finish() -> tuple[dict[str, ExportRecommender], pd.DataFrame, pd.DataFrame, dict[str, DecisionRule]]:
-        """Decision rules from the validation-stage predictions, added to the validation table."""
-        validation_labels = [labeled_set.labels for labeled_set in splits.validation_sets]
-        decision_rules = {}
-        if sum(int(labels.sum()) for labels in validation_labels) > 0:
-            decision_rules = {
-                model_name: DecisionRule.fit(model_name, predictions, validation_labels, setup.decision_settings)
-                for model_name, predictions in all_validation_predictions.items()
-            }
-        validation_table = pd.DataFrame(validation_rows)
-        if decision_rules:
-            # Rules belong to the selected setting of each model only; other settings (e.g. BPR sizes that lost) get
-            # empty rule columns from the merge itself (writing NaN into a True/False column fails in pandas 3)
-            rule_table = decision_threshold_table(decision_rules).assign(selected=True)
-            validation_table["selected"] = validation_table["selected"].astype(bool)
-            validation_table = validation_table.merge(rule_table, on=["model", "selected"], how="left")
-        return trained_models, validation_table, ablation, decision_rules
+        _add_validation_row(config, state, model_name, setting, selected, predictions)
 
     # 1. Memory-based models: nothing to train
     for memory_model in setup.memory_models:
         add_validation_row(memory_model.name, "-", True, validation_predictions(memory_model))
-        trained_models[memory_model.name] = memory_model
+        state.trained_models[memory_model.name] = memory_model
 
     def keep_best(candidates: list[tuple[ExportRecommender, str, list[np.ndarray]]]) -> ExportRecommender:
         """Every tried setting goes into the validation table; the one with the best validation metric is kept."""
-        metrics = [summarize(predictions)[selection_metric] for _, _, predictions in candidates]
+        metrics = [_validation_summary(config, splits, predictions)[selection_metric] for _, _, predictions in candidates]
         best_position = int(np.argmax([np.nan_to_num(metric, nan=-1.0) for metric in metrics]))
         for position, (model, setting, predictions) in enumerate(candidates):
             add_validation_row(model.name, setting, position == best_position, predictions)
         best_model, _, best_predictions = candidates[best_position]
-        validation_scores[best_model.name] = best_predictions
+        state.validation_scores[best_model.name] = best_predictions
         return best_model
 
     # 2. BPR: embedding size x L2 strength chosen on validation; early stopping chooses the number of epochs
@@ -1161,13 +1210,13 @@ def train_models(
             bpr_candidates.append((bpr_model, setting, validation_predictions(bpr_model)))
     best_bpr_model = keep_best(bpr_candidates)
     best_bpr_model.fit(final_training_view, splits.final_training_sets)  # fresh embeddings, selected epoch count
-    trained_models[best_bpr_model.name] = best_bpr_model
+    state.trained_models[best_bpr_model.name] = best_bpr_model
+    state.bpr_name = best_bpr_model.name
 
     # The supervised models need positives in the training years
-    ablation = pd.DataFrame()
     if not any(labeled_set.labels.any() for labeled_set in splits.training_sets):
         print("No positives in the training years: the supervised models and the ensemble are skipped.")
-        return finish()
+        return state
 
     # 3. Logistic combiner (course model): L2 strength chosen on validation, then its drop-one-feature ablation
     combiner_candidates = []
@@ -1176,10 +1225,10 @@ def train_models(
         combiner.fit(validation_view, splits.training_sets)
         combiner_candidates.append((combiner, f"C={regularization_strength:g}", validation_predictions(combiner)))
     chosen_combiner_strength = keep_best(combiner_candidates).regularization_strength
-    ablation = run_combiner_ablation(config, panel, splits, setup.combiner_table, chosen_combiner_strength)
+    state.ablation = run_combiner_ablation(config, panel, splits, setup.combiner_table, chosen_combiner_strength)
     final_combiner = LogisticCombiner(setup.combiner_table, regularization_strength=chosen_combiner_strength)
     final_combiner.fit(final_training_view, splits.final_training_sets)
-    trained_models[final_combiner.name] = final_combiner
+    state.trained_models[final_combiner.name] = final_combiner
 
     # 4. Gradient-boosted trees on the richer feature table (tree size and count chosen on validation)
     def train_boosted_trees(boosted_trees: GradientBoostingRanker) -> None:
@@ -1191,9 +1240,9 @@ def train_models(
         if boosted_trees.direction_forcing != "never":
             setting += ", directions " + ("forced" if "monotone_constraints" in chosen else "free")
         add_validation_row(boosted_trees.name, setting, True, predictions)
-        validation_scores[boosted_trees.name] = predictions
+        state.validation_scores[boosted_trees.name] = predictions
         boosted_trees.fit(final_training_view, splits.final_training_sets)
-        trained_models[boosted_trees.name] = boosted_trees
+        state.trained_models[boosted_trees.name] = boosted_trees
 
     tree_settings = dict(parameter_grid=setup.gradient_boosting_grid, selection_metric=selection_metric, top_k=config.top_k)
     train_boosted_trees(GradientBoostingRanker(setup.history_table, **tree_settings))
@@ -1208,9 +1257,9 @@ def train_models(
         pooled_model.fit(validation_view, splits.training_sets, splits.validation_sets)
         predictions = validation_predictions(pooled_model)
         add_validation_row(pooled_model.name, pooled_model.setting_text(), True, predictions)
-        validation_scores[pooled_model.name] = predictions
+        state.validation_scores[pooled_model.name] = predictions
         pooled_model.fit(final_training_view, splits.final_training_sets)
-        trained_models[pooled_model.name] = pooled_model
+        state.trained_models[pooled_model.name] = pooled_model
 
     # 4d. Task 1: boosted trees per product on the whole export basket (Albora et al. 2023); the settings (leave the
     # forecast country out of training or not, with or without the product's own recent RCA) are chosen on validation
@@ -1226,7 +1275,7 @@ def train_models(
             if basket_trees is not best_basket_trees:
                 basket_trees.boosters = {}
         best_basket_trees.fit(final_training_view, splits.final_training_sets)
-        trained_models[best_basket_trees.name] = best_basket_trees
+        state.trained_models[best_basket_trees.name] = best_basket_trees
 
     # 5. Sequence transformer over each pair's yearly history: light vs strong regularization (dropout, weight
     # decay) chosen on validation; early stopping chooses the number of epochs
@@ -1241,49 +1290,312 @@ def train_models(
         transformer_candidates.append((transformer, setting, validation_predictions(transformer)))
     transformer = keep_best(transformer_candidates)
     transformer.fit(final_training_view, splits.final_training_sets)
-    trained_models[transformer.name] = transformer
+    state.trained_models[transformer.name] = transformer
+    state.members_trained = True
+    return state
 
-    # 6. Rank ensembles: member weights chosen on the validation years (if they hold enough positives), then frozen.
-    # With external data there are two: one without the news-based trees (for comparison) and the final one.
-    validation_positive_count = sum(int(labeled_set.labels.sum()) for labeled_set in splits.validation_sets)
 
-    def build_ensemble(member_names: list[str], ensemble_name: str) -> None:
-        member_scores = {name: validation_scores[name] for name in member_names}
-        if validation_positive_count >= config.minimum_validation_positives_for_weight_search:
-            weights, weight_search = choose_ensemble_weights(
-                member_scores, splits.validation_sets, selection_metric, config.top_k, config.ensemble_weight_step
-            )
-            weight_origin = "weights chosen on these years"
+@dataclass
+class EnsembleWeighting:
+    """The weights of one ensemble, how they were found, and the weightings that were tried (for the notebook)."""
+
+    weights: dict[str, float]
+    description: str
+    tried: pd.DataFrame = field(default_factory=pd.DataFrame)
+
+
+def ensemble_member_sets(state: TrainingState) -> dict[str, list[str]]:
+    """Which members each ensemble combines: the final one all of them; the one without external data the others
+    (only when some member uses external data); the one with today's weighting rule again all of them."""
+    all_members = list(state.validation_scores)
+    sets = {}
+    if state.external_members & set(all_members):
+        sets[TRADE_ENSEMBLE_NAME] = [name for name in all_members if name not in state.external_members]
+    sets[FINAL_ENSEMBLE_NAME] = all_members
+    sets[PREVIOUS_RULE_ENSEMBLE_NAME] = all_members
+    return sets
+
+
+def _search_table(table: pd.DataFrame, label: str, keep_rows: Optional[int] = None) -> pd.DataFrame:
+    return (table.head(keep_rows) if keep_rows else table).assign(weighting=label)
+
+
+def own_weight_search(config: ExperimentConfig, state: TrainingState, member_names: list[str]) -> tuple[dict, pd.DataFrame]:
+    """Grid search of the weights on this section's (or product's) validation years; each member set searched once."""
+    key = tuple(member_names)
+    if key not in state.weight_searches:
+        print(f"  ensemble weights: searching {len(member_names)} members on the validation years")
+        state.weight_searches[key] = choose_ensemble_weights(
+            {name: state.validation_scores[name] for name in member_names}, state.splits.validation_sets,
+            state.setup.selection_metric, config.top_k, config.ensemble_weight_step, state.setup.ensemble_agreement_weight,
+        )
+    return state.weight_searches[key]
+
+
+def previous_rule_weighting(config: ExperimentConfig, state: TrainingState, member_names: list[str]) -> EnsembleWeighting:
+    """The earlier rule: a weight search on the section's (or product's) own validation years when they hold enough
+    positives, otherwise equal weights for every member but BPR."""
+    if state.validation_positive_count >= config.minimum_validation_positives_for_weight_search:
+        weights, tried = own_weight_search(config, state, member_names)
+        return EnsembleWeighting(weights, "searched on the validation years", _search_table(tried, "searched"))
+    weights = equal_weights(member_names, excluded=[state.bpr_name])
+    return EnsembleWeighting(weights, f"equal weights (only {state.validation_positive_count} validation positives)",
+                             pd.DataFrame([{**weights, "weighting": "equal"}]))
+
+
+def shrunk_weighting(config: ExperimentConfig, state: TrainingState, member_names: list[str]) -> EnsembleWeighting:
+    """Section 1: the searched weights pulled towards equal weights (share config.ensemble_weight_shrinkage)."""
+    searched = previous_rule_weighting(config, state, member_names)
+    if not searched.description.startswith("searched"):
+        return searched
+    equal = equal_weights(member_names)
+    shrinkage = config.ensemble_weight_shrinkage
+    weights = mix_weights(searched.weights, equal, 1 - shrinkage)
+    tried = pd.concat([pd.DataFrame([{**equal, "weighting": "equal"}]), searched.tried], ignore_index=True)
+    return EnsembleWeighting(weights, f"searched on the validation years, then {shrinkage:.0%} of the way to equal weights", tried)
+
+
+def pooled_weighting_across_groups(
+    config: ExperimentConfig, states: dict[str, TrainingState], ensemble_name: str,
+) -> Optional[EnsembleWeighting]:
+    """Section 2: one weight search over the validation years of every product together (None if they hold fewer
+    positives than a search needs, or the products do not share the same members)."""
+    member_sets = {group: ensemble_member_sets(state).get(ensemble_name) for group, state in states.items()}
+    first_members = next(iter(member_sets.values()))
+    if first_members is None or any(members != first_members for members in member_sets.values()):
+        return None
+    positive_count = sum(state.validation_positive_count for state in states.values())
+    if positive_count < config.minimum_validation_positives_for_weight_search:
+        return None
+    first_state = next(iter(states.values()))
+    weights, tried = choose_pooled_ensemble_weights(
+        {group: {name: state.validation_scores[name] for name in first_members} for group, state in states.items()},
+        {group: state.splits.validation_sets for group, state in states.items()},
+        first_state.setup.selection_metric, config.top_k, config.ensemble_weight_step,
+        first_state.setup.ensemble_agreement_weight,
+    )
+    return EnsembleWeighting(weights, f"searched on all {len(states)} products' validation years ({positive_count} positives)",
+                             _search_table(tried, "shared across products", keep_rows=20))
+
+
+def partially_pooled_weighting(
+    config: ExperimentConfig, state: TrainingState, member_names: list[str], shared: Optional[EnsembleWeighting],
+) -> EnsembleWeighting:
+    """Section 2: the product's own searched weights mixed with the shared ones; the product keeps the share
+    n / (n + k) of its own weights (n = its validation positives, k = config.task3_ensemble_pooling_strength)."""
+    if shared is None:
+        return previous_rule_weighting(config, state, member_names)
+    own_weights, own_tried = own_weight_search(config, state, member_names)
+    positives = state.validation_positive_count
+    own_share = positives / (positives + config.task3_ensemble_pooling_strength)
+    weights = mix_weights(own_weights, shared.weights, own_share)
+    tried = pd.concat([shared.tried, _search_table(own_tried, "this product only", keep_rows=20)], ignore_index=True)
+    return EnsembleWeighting(weights, f"{own_share:.0%} this product's own search ({positives} validation positives), "
+                                      f"{1 - own_share:.0%} the search across products", tried)
+
+
+def section_weightings(
+    config: ExperimentConfig, state: TrainingState, shared: Optional[dict[str, Optional[EnsembleWeighting]]] = None,
+) -> dict[str, EnsembleWeighting]:
+    """The weighting of every ensemble of one section (or product), by the section's rule (setup.ensemble_weighting)."""
+    weightings = {}
+    for ensemble_name, member_names in ensemble_member_sets(state).items():
+        if ensemble_name == PREVIOUS_RULE_ENSEMBLE_NAME:
+            weightings[ensemble_name] = previous_rule_weighting(config, state, member_names)
+        elif state.setup.ensemble_weighting == "shrunk":
+            weightings[ensemble_name] = shrunk_weighting(config, state, member_names)
+        elif state.setup.ensemble_weighting == "partially_pooled":
+            weightings[ensemble_name] = partially_pooled_weighting(
+                config, state, member_names, (shared or {}).get(ensemble_name))
         else:
-            supervised_members = [name for name in member_names if name != best_bpr_model.name]
-            weights = {name: (1.0 / len(supervised_members) if name in supervised_members else 0.0) for name in member_names}
-            weight_search = pd.DataFrame([weights])
-            weight_origin = f"equal weights (only {validation_positive_count} validation positives)"
-        ensemble = RankEnsemble({name: trained_models[name] for name in member_names}, weights, name=ensemble_name,
-                                agreement_weight=setup.ensemble_agreement_weight)
-        ensemble_predictions = [
-            ensemble.combine({name: member_scores[name][set_position] for name in ensemble.weights})
-            for set_position in range(len(splits.validation_sets))
+            weightings[ensemble_name] = previous_rule_weighting(config, state, member_names)
+    return weightings
+
+
+def add_ensembles(config: ExperimentConfig, state: TrainingState, weightings: dict[str, EnsembleWeighting]) -> None:
+    """Build the rank ensembles with the given weights; their validation scores come from the members' ones."""
+    for ensemble_name, weighting in weightings.items():
+        ensemble = RankEnsemble({name: state.trained_models[name] for name in weighting.weights}, weighting.weights,
+                                name=ensemble_name, agreement_weight=state.setup.ensemble_agreement_weight)
+        predictions = [
+            ensemble.combine({name: state.validation_scores[name][position] for name in ensemble.weights})
+            for position in range(len(state.splits.validation_sets))
         ]
-        weight_search[selection_metric] = weight_search.get(selection_metric, summarize(ensemble_predictions)[selection_metric])
-        ensemble.weight_search_table = weight_search
+        chosen_metric = _validation_summary(config, state.splits, predictions)[state.setup.selection_metric]
+        ensemble.weight_search_table = pd.concat(
+            [pd.DataFrame([{**weighting.weights, "weighting": "chosen", state.setup.selection_metric: chosen_metric}]),
+             weighting.tried], ignore_index=True)
         weight_text = ", ".join(f"{name} {weight:.2f}" for name, weight in ensemble.weights.items())
         if ensemble.agreement_weight > 0:
             weight_text += f"; agreement weight {ensemble.agreement_weight:.1f}"
-        add_validation_row(ensemble.name, f"{weight_origin}: {weight_text}", True, ensemble_predictions)
-        trained_models[ensemble.name] = ensemble
+        _add_validation_row(config, state, ensemble.name, f"{weighting.description}: {weight_text}", True, predictions)
+        state.trained_models[ensemble.name] = ensemble
 
-    all_members = list(validation_scores)
-    # Members that use external data: the news trees, and the pooled trees when their table includes external data
-    external_members = {NEWS_MODEL_NAME} | ({POOLED_MODEL_NAME} if setup.news_table is not None else set())
-    if external_members & set(all_members):
-        build_ensemble([name for name in all_members if name not in external_members], TRADE_ENSEMBLE_NAME)
-    build_ensemble(all_members, FINAL_ENSEMBLE_NAME)
 
-    return finish()
+def fit_decision_rules(state: TrainingState) -> dict[str, DecisionRule]:
+    """One decision rule (calibrated probabilities + threshold) per selected model, from its validation predictions."""
+    validation_labels = [labeled_set.labels for labeled_set in state.splits.validation_sets]
+    if sum(int(labels.sum()) for labels in validation_labels) == 0:
+        return {}
+    return {
+        model_name: DecisionRule.fit(model_name, predictions, validation_labels, state.setup.decision_settings)
+        for model_name, predictions in state.all_validation_predictions.items()
+    }
+
+
+def finish_training(state: TrainingState) -> tuple[dict[str, ExportRecommender], pd.DataFrame, pd.DataFrame, dict[str, DecisionRule]]:
+    """Decision rules for every selected model, added to the validation table."""
+    decision_rules = fit_decision_rules(state)
+    validation_table = pd.DataFrame(state.validation_rows)
+    if decision_rules:
+        # Rules belong to the selected setting of each model only; other settings (e.g. BPR sizes that lost) get
+        # empty rule columns from the merge itself (writing NaN into a True/False column fails in pandas 3)
+        rule_table = decision_threshold_table(decision_rules).assign(selected=True)
+        validation_table["selected"] = validation_table["selected"].astype(bool)
+        validation_table = validation_table.merge(rule_table, on=["model", "selected"], how="left")
+    return state.trained_models, validation_table, state.ablation, decision_rules
+
+
+def train_models(
+    config: ExperimentConfig,
+    panel: RcaPanel,
+    splits: DatasetSplits,
+    setup: TaskModelSetup,
+) -> tuple[dict[str, ExportRecommender], pd.DataFrame, pd.DataFrame, dict[str, DecisionRule]]:
+    """Validate every model, tune the trainable ones, build the ensembles, choose decision rules, refit for testing.
+
+    Members first (train_members), then the rank ensembles with the section's weighting rule (Section 1: searched,
+    then halfway to equal weights; a second ensemble keeps the earlier rule), then one decision rule per model.
+    Returns (models trained on everything known at the first test origin, validation table, ablation table,
+    decision rules by model name). Section 2 builds its ensembles after every product's members (run_task3).
+    """
+    state = train_members(config, panel, splits, setup)
+    if state.members_trained:
+        add_ensembles(config, state, section_weightings(config, state))
+    return finish_training(state)
 
 
 # ----- 3. Test and walk-forward -----
+
+
+def run_member_walk_forward(
+    config: ExperimentConfig,
+    panel: RcaPanel,
+    trained_models: dict[str, ExportRecommender],
+    minimum_value_usd: float,
+    success_threshold: float,
+) -> dict[tuple[str, str], list[ForecastRecord]]:
+    """Every trained model except the ensembles runs once per update policy, each run starting from the same trained
+    state (memory models once, as "stateless"). Returns the yearly forecasts per (model, policy)."""
+    records_by_run: dict[tuple[str, str], list[ForecastRecord]] = {}
+    for model_name, trained_model in trained_models.items():
+        if isinstance(trained_model, RankEnsemble):
+            continue
+        is_memory_model = isinstance(trained_model, StatelessRecommender)
+        for update_policy in ("frozen",) if is_memory_model else UPDATE_POLICIES:
+            print(f"  walk-forward: {model_name} ({update_policy})")
+            records_by_run[(model_name, "stateless" if is_memory_model else update_policy)] = run_walk_forward(
+                copy.deepcopy(trained_model),
+                panel,
+                first_label_year=min(config.test_label_years),
+                last_label_year=config.last_walk_forward_label_year,
+                horizon_years=config.horizon_years,
+                update_policy=update_policy,
+                minimum_export_value_usd=minimum_value_usd,
+                persistence_years=config.persistence_years,
+                first_learning_decision_year=config.first_learning_decision_year,
+                success_threshold=success_threshold,
+            )
+    return records_by_run
+
+
+def keep_member_records(
+    records_by_run: dict[tuple[str, str], list[ForecastRecord]], member_names: Iterable[str]
+) -> dict[tuple[str, str], list[ForecastRecord]]:
+    """The forecasts of the ensemble members only, with one shared copy of each year's candidates and labels (the
+    same for every model), so that Section 2 can keep them for all products until the ensembles are built."""
+    member_names = set(member_names)
+    shared_by_year: dict[int, ForecastRecord] = {}
+    kept = {}
+    for (model_name, policy), records in records_by_run.items():
+        if model_name not in member_names:
+            continue
+        kept_records = []
+        for record in records:
+            reference = shared_by_year.setdefault(record.label_year, record)
+            kept_records.append(ForecastRecord(record.label_year, reference.candidates, record.scores, reference.labels))
+        kept[(model_name, policy)] = kept_records
+    return kept
+
+
+def walk_forward_tables(
+    config: ExperimentConfig,
+    records_by_run: dict[tuple[str, str], list[ForecastRecord]],
+    ensembles: dict[str, RankEnsemble],
+    decision_rules: dict[str, DecisionRule],
+    row_codes: np.ndarray,
+    column_codes: np.ndarray,
+    keep_top_k_overall: int = 0,
+    expected_rates: Optional[dict] = None,
+    budget_share: Optional[float] = None,
+    row_groups: Optional[dict[str, np.ndarray]] = None,
+    row_rates: Optional[dict] = None,
+    include_member_runs: bool = True,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Result tables from the members' yearly forecasts (with include_member_runs) and from the ensembles, which are
+    not run again: under each policy an ensemble combines the forecasts its members made under that policy.
+
+    Every model's scores become probabilities and predictions with its decision rule (budget mode: share x the
+    positives stage 1 expects; with `row_rates`, per row entity, i.e. per country in Section 1). Returns (metrics per
+    label year, metrics per row entity, kept forecasts, calibration bins, metrics per row group and label year).
+    """
+    yearly_tables, row_tables, forecast_tables, calibration_tables, group_tables = [], [], [], [], []
+    decision_inputs = dict(expected_rates=expected_rates, budget_share=budget_share, row_rates=row_rates,
+                           recorded_budget_shares=config.recorded_budget_shares)
+
+    def add_tables(forecast_records: list[ForecastRecord], model_name: str, policy_label: str, keep_forecasts: bool) -> None:
+        decision_rule = decision_rules.get(model_name)
+        yearly_metrics, row_metrics, calibration, group_metrics = records_to_tables(
+            forecast_records, model_name, policy_label, row_codes, config.top_k, decision_rule,
+            row_groups=row_groups, **decision_inputs,
+        )
+        yearly_tables.append(yearly_metrics)
+        row_tables.append(row_metrics)
+        calibration_tables.append(calibration)
+        group_tables.append(group_metrics)
+        if keep_forecasts:
+            forecast_tables.append(forecast_table(
+                forecast_records, model_name, policy_label, row_codes, column_codes,
+                keep_top_k_per_row=config.top_k, keep_top_k_overall=keep_top_k_overall,
+                decision_rule=decision_rule, minimum_saved_probability=config.minimum_saved_probability,
+                **{name: value for name, value in decision_inputs.items() if name != "recorded_budget_shares"},
+            ))
+
+    if include_member_runs:
+        for (model_name, policy_label), forecast_records in records_by_run.items():
+            add_tables(forecast_records, model_name, policy_label, keep_forecasts=policy_label != "stateless")
+
+    for model_name, ensemble in ensembles.items():
+        for update_policy in UPDATE_POLICIES:
+            member_records = {member_name: records_by_run[(member_name, update_policy)] for member_name in ensemble.weights}
+            first_member_records = next(iter(member_records.values()))
+            forecast_records = [
+                ForecastRecord(
+                    record.label_year,
+                    record.candidates,
+                    ensemble.combine({name: records[position].scores for name, records in member_records.items()}),
+                    record.labels,
+                )
+                for position, record in enumerate(first_member_records)
+            ]
+            add_tables(forecast_records, model_name, update_policy, keep_forecasts=True)
+
+    tables = [pd.concat(table_list, ignore_index=True) if table_list else pd.DataFrame()
+              for table_list in (yearly_tables, row_tables, forecast_tables, calibration_tables, group_tables)]
+    for table in tables:
+        if "label_year" in table:
+            table["period"] = np.where(table["label_year"].isin(config.test_label_years), "test", "walk_forward")
+    return tuple(tables)
 
 
 def run_walk_forward_experiments(
@@ -1299,80 +1611,19 @@ def run_walk_forward_experiments(
     expected_rates: Optional[dict] = None,
     budget_share: Optional[float] = None,
     row_groups: Optional[dict[str, np.ndarray]] = None,
+    row_rates: Optional[dict] = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Every trained model runs once per update policy, each run starting from the same trained state.
+    """Members' walk-forward for every update policy, then the result tables of members and ensembles.
 
-    The ensemble is not run again: under each policy it combines the forecasts its members made under that policy.
-    Every model's scores are turned into probabilities and predictions with its decision rule.
     Returns (metrics per label year, metrics per row entity, kept forecasts of the trained models, calibration bins,
     metrics per row group and label year; the last is empty without `row_groups`).
     """
-    yearly_tables, row_tables, forecast_tables, calibration_tables, group_tables = [], [], [], [], []
-    records_by_run: dict[tuple[str, str], list[ForecastRecord]] = {}
-
-    def add_tables(forecast_records: list[ForecastRecord], model_name: str, policy_label: str, keep_forecasts: bool) -> None:
-        decision_rule = decision_rules.get(model_name)
-        yearly_metrics, row_metrics, calibration, group_metrics = records_to_tables(
-            forecast_records, model_name, policy_label, row_codes, config.top_k, decision_rule, expected_rates, budget_share,
-            row_groups,
-        )
-        yearly_tables.append(yearly_metrics)
-        row_tables.append(row_metrics)
-        calibration_tables.append(calibration)
-        group_tables.append(group_metrics)
-        if keep_forecasts:
-            forecast_tables.append(forecast_table(
-                forecast_records, model_name, policy_label, row_codes, column_codes,
-                keep_top_k_per_row=config.top_k, keep_top_k_overall=keep_top_k_overall,
-                decision_rule=decision_rule, minimum_saved_probability=config.minimum_saved_probability,
-                expected_rates=expected_rates, budget_share=budget_share,
-            ))
-
-    for model_name, trained_model in trained_models.items():
-        if isinstance(trained_model, RankEnsemble):
-            continue
-        is_memory_model = isinstance(trained_model, StatelessRecommender)
-        for update_policy in ("frozen",) if is_memory_model else UPDATE_POLICIES:
-            print(f"  walk-forward: {model_name} ({update_policy})")
-            forecast_records = run_walk_forward(
-                copy.deepcopy(trained_model),
-                panel,
-                first_label_year=min(config.test_label_years),
-                last_label_year=config.last_walk_forward_label_year,
-                horizon_years=config.horizon_years,
-                update_policy=update_policy,
-                minimum_export_value_usd=minimum_value_usd,
-                persistence_years=config.persistence_years,
-                first_learning_decision_year=config.first_learning_decision_year,
-                success_threshold=success_threshold,
-            )
-            policy_label = "stateless" if is_memory_model else update_policy
-            records_by_run[(model_name, policy_label)] = forecast_records
-            add_tables(forecast_records, model_name, policy_label, keep_forecasts=not is_memory_model)
-
-    for model_name, ensemble in trained_models.items():
-        if not isinstance(ensemble, RankEnsemble):
-            continue
-        for update_policy in UPDATE_POLICIES:
-            member_records = {member_name: records_by_run[(member_name, update_policy)] for member_name in ensemble.weights}
-            first_member_records = next(iter(member_records.values()))
-            forecast_records = [
-                ForecastRecord(
-                    record.label_year,
-                    record.candidates,
-                    ensemble.combine({name: records[position].scores for name, records in member_records.items()}),
-                    record.labels,
-                )
-                for position, record in enumerate(first_member_records)
-            ]
-            add_tables(forecast_records, model_name, update_policy, keep_forecasts=True)
-
-    tables = [pd.concat(table_list, ignore_index=True)
-              for table_list in (yearly_tables, row_tables, forecast_tables, calibration_tables, group_tables)]
-    for table in tables:
-        if "label_year" in table:
-            table["period"] = np.where(table["label_year"].isin(config.test_label_years), "test", "walk_forward")
-    return tuple(tables)
+    records_by_run = run_member_walk_forward(config, panel, trained_models, minimum_value_usd, success_threshold)
+    ensembles = {name: model for name, model in trained_models.items() if isinstance(model, RankEnsemble)}
+    return walk_forward_tables(
+        config, records_by_run, ensembles, decision_rules, row_codes, column_codes, keep_top_k_overall,
+        expected_rates, budget_share, row_groups, row_rates,
+    )
 
 
 def decision_threshold_table(decision_rules: dict[str, DecisionRule]) -> pd.DataFrame:
@@ -1478,15 +1729,28 @@ def evaluate_task1(
         config.task1_success_rca_threshold, config.task1_level_rule,
     )
     row_groups = country_group_masks(panel, config.first_validation_origin_year, config.minimum_average_country_exports_usd)
+    budget_share = task1_budget_share(config)
+    country_rates = None
+    if budget_share is not None and config.task1_budget_per_country:
+        country_rates = row_success_rates(
+            panel, range(min(config.test_label_years), config.last_walk_forward_label_year + 1), config.horizon_years,
+            config.minimum_new_export_value_usd, config.persistence_years, config.task1_success_rca_threshold,
+        )
     metrics_by_year, metrics_by_row, forecasts, calibration, metrics_by_country_group = run_walk_forward_experiments(
         config, panel, trained_models, config.minimum_new_export_value_usd, panel.country_codes, panel.product_codes,
         success_threshold=config.task1_success_rca_threshold, decision_rules=decision_rules,
-        expected_rates=expected_rates["new_exports"], row_groups=row_groups,
+        expected_rates=expected_rates["new_exports"], budget_share=budget_share, row_groups=row_groups,
+        row_rates=country_rates,
     )
+    rule_table = decision_threshold_table(decision_rules)
+    if budget_share is not None:
+        rule_table["threshold_rule"] = rule_table["decision_rule"]  # the best-F1 threshold, still recorded
+        rule_table["decision_rule"] = (f"top {budget_share:g} × the new exports stage 1 expects"
+                                       + (", split over the countries" if country_rates is not None else ""))
     return TaskResults(
         split_description=splits.describe(), validation_metrics=validation_metrics, combiner_ablation=ablation,
         metrics_by_year=metrics_by_year, metrics_by_row=metrics_by_row, forecasts=forecasts,
-        decision_thresholds=decision_threshold_table(decision_rules), calibration=calibration,
+        decision_thresholds=rule_table, calibration=calibration,
         level_forecast=level_forecast, level_rule_errors=level_rule_errors,
         metrics_by_country_group=metrics_by_country_group,
         **training_outputs(trained_models),
@@ -1544,19 +1808,50 @@ def run_task3(
         1.0, config.task3_level_rule,
     )
 
-    tables_by_field: dict[str, list[pd.DataFrame]] = {result_field.name: [] for result_field in fields(TaskResults)}
+    # Pass 1, per product: train the members, run their walk-forward and keep their forecasts. The ensembles wait
+    # until every product's members are known: their weights partly come from all products' validation years.
+    table_kwargs = dict(keep_top_k_overall=config.top_k_overall_links, budget_share=task3_budget_share(config))
+    states: dict[str, TrainingState] = {}
+    member_tables: dict[str, tuple] = {}
+    member_records: dict[str, dict] = {}
     for product_group, link_panel in link_panels.items():
         link_floor = link_panel.link_floor_usd
         print(f"Task 3: {product_group} (link = {link_definition_text(config, link_floor)})")
         splits = build_dataset_splits(config, link_panel, link_floor, success_threshold=1.0)
         history_table, news_table = feature_tables[product_group]
-        trained_models, validation_metrics, ablation, decision_rules = train_models(
-            config, link_panel, splits, create_task3_setup(config, history_table, news_table, gravity_model, pooled_model),
+        state = train_members(config, link_panel, splits, create_task3_setup(config, history_table, news_table, gravity_model, pooled_model))
+        records_by_run = run_member_walk_forward(config, link_panel, state.trained_models, link_floor, success_threshold=1.0)
+        member_tables[product_group] = walk_forward_tables(
+            config, records_by_run, {}, fit_decision_rules(state), link_codes, link_codes,
+            expected_rates=expected_rates[product_group], **table_kwargs,
         )
-        metrics_by_year, metrics_by_row, forecasts, calibration, _ = run_walk_forward_experiments(
-            config, link_panel, trained_models, link_floor, link_codes, link_codes,
-            success_threshold=1.0, decision_rules=decision_rules, keep_top_k_overall=config.top_k_overall_links,
-            expected_rates=expected_rates[product_group], budget_share=task3_budget_share(config),
+        member_records[product_group] = keep_member_records(records_by_run, state.validation_scores)
+        states[product_group] = state
+        for table in feature_tables[product_group]:  # ~0.5 GB per product with all countries; no longer needed
+            if table is not None:
+                table.clear_cache()
+
+    # Pass 2: ensemble weights (a search over all products' validation years, mixed with each product's own), the
+    # ensembles of every product, their decision rules and result tables
+    trained_states = {group: state for group, state in states.items() if state.members_trained}
+    shared_weightings = {}
+    if len(trained_states) > 1:
+        for ensemble_name in (FINAL_ENSEMBLE_NAME, TRADE_ENSEMBLE_NAME):
+            print(f"Task 3: ensemble weights across products ({ensemble_name})")
+            shared_weightings[ensemble_name] = pooled_weighting_across_groups(config, trained_states, ensemble_name)
+    tables_by_field: dict[str, list[pd.DataFrame]] = {result_field.name: [] for result_field in fields(TaskResults)}
+    for product_group, state in states.items():
+        if state.members_trained:
+            add_ensembles(config, state, section_weightings(config, state, shared_weightings))
+        trained_models, validation_metrics, ablation, decision_rules = finish_training(state)
+        ensembles = {name: model for name, model in trained_models.items() if isinstance(model, RankEnsemble)}
+        ensemble_tables = walk_forward_tables(
+            config, member_records.pop(product_group), ensembles, decision_rules, link_codes, link_codes,
+            expected_rates=expected_rates[product_group], include_member_runs=False, **table_kwargs,
+        )
+        metrics_by_year, metrics_by_row, forecasts, calibration, _ = (
+            pd.concat([member_table, ensemble_table], ignore_index=True)
+            for member_table, ensemble_table in zip(member_tables.pop(product_group), ensemble_tables)
         )
         rule_table = decision_threshold_table(decision_rules)
         if task3_budget_share(config) is not None:
@@ -1564,16 +1859,13 @@ def run_task3(
             rule_table["decision_rule"] = (f"top {config.task3_prediction_budget_share:g} × the new links stage 1 expects"
                                            " (threshold column: the precision-first alternative)")
         product_tables = TaskResults(
-            split_description=splits.describe(), validation_metrics=validation_metrics, combiner_ablation=ablation,
+            split_description=state.splits.describe(), validation_metrics=validation_metrics, combiner_ablation=ablation,
             metrics_by_year=metrics_by_year, metrics_by_row=metrics_by_row, forecasts=forecasts,
             decision_thresholds=rule_table, calibration=calibration,
             **training_outputs(trained_models),
         )
         for result_field in fields(TaskResults):
             tables_by_field[result_field.name].append(getattr(product_tables, result_field.name).assign(product_group=product_group))
-        for table in feature_tables[product_group]:  # ~0.5 GB per product with all countries; no longer needed
-            if table is not None:
-                table.clear_cache()
     results = TaskResults(**{field_name: pd.concat(tables, ignore_index=True) for field_name, tables in tables_by_field.items()})
     results.link_floors = floor_table
     results.level_forecast = level_forecast.rename(columns={"series": "product_group"})

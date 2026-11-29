@@ -8,6 +8,16 @@ every member keeps learning according to the update policy.
 Agreement (Section 2): with agreement_weight a > 0 the score is (1 - a) x weighted mean rank + a x lowest member
 rank, so a candidate only scores high when every member ranks it high. Disagreement between members is a sign of
 uncertainty, and this turns it into fewer, safer predictions.
+
+Choosing the weights (the weight searches score exactly this combined score, agreement term included):
+    searched           grid search on the section's validation years (weights in steps of 0.1, summing to 1)
+    shrunk             the searched weights pulled towards equal weights: (1 - s) x searched + s x equal (Section 1,
+                       s = 0.5): two validation years cannot tell nearly tied weightings apart
+    partially pooled   Section 2: one search over the validation years of all products together and one per product,
+                       mixed by how much the product's own validation years can say:
+                       own share = its validation positives / (its validation positives + k)
+    equal              the same weight for every member (the earlier rule when the validation years held too few
+                       positives for a search)
 """
 from __future__ import annotations
 
@@ -57,34 +67,75 @@ def selection_metric_value(labels: np.ndarray, scores: np.ndarray, row_indices: 
     return float((precision_sum_per_row[has_positive] / positives_per_row[has_positive]).mean())
 
 
+def combined_ranks(member_ranks: dict[str, np.ndarray], weights: dict[str, float], agreement_weight: float = 0.0) -> np.ndarray:
+    """The ensemble score from the members' percentile ranks (members with weight 0 take no part, as in RankEnsemble)."""
+    active = [name for name, weight in weights.items() if weight > 0]
+    mean_rank = sum(weights[name] * member_ranks[name] for name in active)
+    if agreement_weight <= 0:
+        return mean_rank
+    lowest_rank = np.min(np.vstack([member_ranks[name] for name in active]), axis=0)
+    return (1 - agreement_weight) * mean_rank + agreement_weight * lowest_rank
+
+
 def choose_ensemble_weights(
     validation_scores: dict[str, Sequence[np.ndarray]],
     validation_sets: Sequence[LabeledCandidates],
     selection_metric: str,
     top_k: int = 10,
     weight_step: float = 0.1,
+    agreement_weight: float = 0.0,
 ) -> tuple[dict[str, float], pd.DataFrame]:
     """Grid search over member weights (summing to 1) on the validation years; returns (best weights, all results)."""
-    member_names = list(validation_scores)
-    ranks = {name: [percentile_ranks(scores) for scores in validation_scores[name]] for name in member_names}
+    return choose_pooled_ensemble_weights(
+        {"all": validation_scores}, {"all": validation_sets}, selection_metric, top_k, weight_step, agreement_weight
+    )
+
+
+def choose_pooled_ensemble_weights(
+    validation_scores_by_group: dict[str, dict[str, Sequence[np.ndarray]]],
+    validation_sets_by_group: dict[str, Sequence[LabeledCandidates]],
+    selection_metric: str,
+    top_k: int = 10,
+    weight_step: float = 0.1,
+    agreement_weight: float = 0.0,
+) -> tuple[dict[str, float], pd.DataFrame]:
+    """One grid search over several groups (Section 2: products) at once: a weighting is scored by the mean of the
+    selection metric over every group's validation years, so every group counts equally. Every group needs the same
+    members. Returns (best weights, all results)."""
+    groups = list(validation_scores_by_group)
+    member_names = list(validation_scores_by_group[groups[0]])
+    ranks = [
+        ({name: percentile_ranks(validation_scores_by_group[group][name][position]) for name in member_names}, labeled_set)
+        for group in groups
+        for position, labeled_set in enumerate(validation_sets_by_group[group])
+    ]
     steps = round(1 / weight_step)
     rows = []
     for parts in weight_grid(len(member_names), steps):
         weights = {name: part / steps for name, part in zip(member_names, parts)}
         metric = float(np.nanmean([
             selection_metric_value(
-                labeled_set.labels,
-                sum(weights[name] * ranks[name][set_position] for name in member_names),
-                labeled_set.candidates.country_indices,
-                selection_metric,
-                top_k,
+                labeled_set.labels, combined_ranks(set_ranks, weights, agreement_weight),
+                labeled_set.candidates.country_indices, selection_metric, top_k,
             )
-            for set_position, labeled_set in enumerate(validation_sets)
+            for set_ranks, labeled_set in ranks
         ]))
         rows.append({**weights, selection_metric: metric})
     search_table = pd.DataFrame(rows).sort_values(selection_metric, ascending=False, ignore_index=True)
     best_row = search_table.iloc[0]
     return {name: float(best_row[name]) for name in member_names}, search_table
+
+
+def equal_weights(member_names: Sequence[str], excluded: Sequence[str] = ()) -> dict[str, float]:
+    """The same weight for every member except the excluded ones (weight 0)."""
+    kept = [name for name in member_names if name not in set(excluded)]
+    return {name: (1.0 / len(kept) if name in kept else 0.0) for name in member_names}
+
+
+def mix_weights(first: dict[str, float], second: dict[str, float], share_of_first: float) -> dict[str, float]:
+    """share x first + (1 - share) x second, member by member (both sum to 1, so the mix does too)."""
+    return {name: share_of_first * first.get(name, 0.0) + (1 - share_of_first) * second.get(name, 0.0)
+            for name in dict.fromkeys(list(first) + list(second))}
 
 
 class RankEnsemble:
@@ -120,5 +171,3 @@ class RankEnsemble:
         lowest_rank = np.min(np.vstack(list(member_ranks.values())), axis=0)
         return (1 - self.agreement_weight) * mean_rank + self.agreement_weight * lowest_rank
 
-    def weight_table(self) -> pd.DataFrame:
-        return pd.DataFrame({"member": list(self.weights), "weight": list(self.weights.values())})

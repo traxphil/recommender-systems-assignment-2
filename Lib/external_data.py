@@ -737,5 +737,3 @@ def country_mapping_tables(
     return per_country, not_matched_table.sort_values(["source", "records_since_1995"], ascending=[True, False], ignore_index=True)
 
 
-def available_external_files(external_directory: Path) -> Sequence[str]:
-    return sorted(path.name for path in external_directory.glob("*")) if external_directory.exists() else []

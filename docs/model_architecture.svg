@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="640" viewBox="0 0 1180 640" font-family="Segoe UI, Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#8a8a8a"/></marker></defs>
+<rect width="1180" height="640" fill="white"/>
+<text x="20" y="32" font-size="20" fill="#191919" font-weight="700" text-anchor="start">How a forecast is made</text>
+<text x="20" y="54" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Data known at forecast year t  →  ranked candidates  →  a list of predictions checked at t + 3</text>
+<rect x="20" y="80" width="200" height="120" rx="8" fill="#f2f2f2" stroke="#d0d0d0"/>
+<text x="32" y="102" font-size="14" font-weight="700" fill="#191919">Trade data</text>
+<text x="32" y="122" font-size="12" fill="#666666">Atlas of Economic Complexity,</text>
+<text x="32" y="139" font-size="12" fill="#666666">HS 1992, 1995-2024</text>
+<text x="32" y="156" font-size="12" fill="#666666">4-digit exports (Section 1)</text>
+<text x="32" y="173" font-size="12" fill="#666666">6-digit bilateral flows (Section 2)</text>
+<rect x="20" y="215" width="200" height="105" rx="8" fill="#f2f2f2" stroke="#d0d0d0"/>
+<text x="32" y="237" font-size="14" font-weight="700" fill="#191919">External signals</text>
+<text x="32" y="257" font-size="12" fill="#666666">CEPII Gravity, sanctions</text>
+<text x="32" y="274" font-size="12" fill="#666666">(GSDB), World Uncertainty</text>
+<text x="32" y="291" font-size="12" fill="#666666">Index · read up to year t</text>
+<rect x="20" y="335" width="200" height="100" rx="8" fill="#f2f2f2" stroke="#d0d0d0"/>
+<text x="32" y="357" font-size="14" font-weight="700" fill="#191919">Candidates and labels</text>
+<text x="32" y="377" font-size="12" fill="#666666">absent 3 years at t</text>
+<text x="32" y="394" font-size="12" fill="#666666">(RCA &lt; 0.5 / no link);</text>
+<text x="32" y="411" font-size="12" fill="#666666">positive: lasting at t + 3</text>
+<rect x="290" y="80" width="330" height="68" rx="8" fill="#e8f1fc" stroke="#b9d3f2"/>
+<text x="302" y="102" font-size="14" font-weight="700" fill="#0e3d7e">Single signals</text>
+<text x="302" y="122" font-size="12" fill="#666666">density, similar countries, partners,</text>
+<text x="302" y="139" font-size="12" fill="#666666">neighbours, demand, Sapling, Eco Space</text>
+<rect x="290" y="156" width="330" height="51" rx="8" fill="#e8f1fc" stroke="#b9d3f2"/>
+<text x="302" y="178" font-size="14" font-weight="700" fill="#0e3d7e">BPR latent factors</text>
+<text x="302" y="198" font-size="12" fill="#666666">country and product embeddings</text>
+<rect x="290" y="215" width="330" height="51" rx="8" fill="#e8f1fc" stroke="#b9d3f2"/>
+<text x="302" y="237" font-size="14" font-weight="700" fill="#0e3d7e">Logistic combiner</text>
+<text x="302" y="257" font-size="12" fill="#666666">linear model on the signals</text>
+<rect x="290" y="274" width="330" height="68" rx="8" fill="#e8f1fc" stroke="#b9d3f2"/>
+<text x="302" y="296" font-size="14" font-weight="700" fill="#0e3d7e">Gradient-boosted trees</text>
+<text x="302" y="316" font-size="12" fill="#666666">signals + own history + context;</text>
+<text x="302" y="333" font-size="12" fill="#666666">a second copy adds external data</text>
+<rect x="290" y="350" width="330" height="51" rx="8" fill="#e8f1fc" stroke="#b9d3f2"/>
+<text x="302" y="372" font-size="14" font-weight="700" fill="#0e3d7e">Basket trees (S1) / pooled link trees (S2)</text>
+<text x="302" y="392" font-size="12" fill="#666666">one model per product / one across 30 products</text>
+<rect x="290" y="409" width="330" height="51" rx="8" fill="#e8f1fc" stroke="#b9d3f2"/>
+<text x="302" y="431" font-size="14" font-weight="700" fill="#0e3d7e">Sequence transformer</text>
+<text x="302" y="451" font-size="12" fill="#666666">attention over each pair's last 8 years</text>
+<line x1="222" y1="140" x2="286" y2="140" stroke="#8a8a8a" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="222" y1="268" x2="286" y2="268" stroke="#8a8a8a" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="222" y1="385" x2="286" y2="385" stroke="#8a8a8a" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="455" y="486" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">members are trained and validated separately</text>
+<rect x="690" y="150" width="200" height="120" rx="8" fill="#0e3d7e" stroke="#0e3d7e"/>
+<text x="702" y="172" font-size="14" font-weight="700" fill="white">Rank ensemble</text>
+<text x="702" y="192" font-size="12" fill="#dce8f8">weighted mean of members'</text>
+<text x="702" y="209" font-size="12" fill="#dce8f8">percentile ranks; links: half</text>
+<text x="702" y="226" font-size="12" fill="#dce8f8">of the score is the lowest</text>
+<text x="702" y="243" font-size="12" fill="#dce8f8">member rank (agreement)</text>
+<line x1="622" y1="110" x2="686" y2="210" stroke="#8a8a8a" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="622" y1="175" x2="686" y2="210" stroke="#8a8a8a" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="622" y1="230" x2="686" y2="210" stroke="#8a8a8a" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="622" y1="300" x2="686" y2="210" stroke="#8a8a8a" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="622" y1="360" x2="686" y2="210" stroke="#8a8a8a" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="690" y="300" width="200" height="120" rx="8" fill="#f2f2f2" stroke="#d0d0d0"/>
+<text x="702" y="322" font-size="14" font-weight="700" fill="#191919">Probabilities</text>
+<text x="702" y="342" font-size="12" fill="#666666">calibrated on the validation</text>
+<text x="702" y="359" font-size="12" fill="#666666">years (isotonic or Platt);</text>
+<text x="702" y="376" font-size="12" fill="#666666">shifted to the share of new</text>
+<text x="702" y="393" font-size="12" fill="#666666">events stage 1 expects</text>
+<line x1="790" y1="272" x2="790" y2="296" stroke="#8a8a8a" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="950" y="150" width="210" height="140" rx="8" fill="#f2f2f2" stroke="#d0d0d0"/>
+<text x="962" y="172" font-size="14" font-weight="700" fill="#191919">Decision: a budget</text>
+<text x="962" y="192" font-size="12" fill="#666666">predict k × the expected</text>
+<text x="962" y="209" font-size="12" fill="#666666">number of new events</text>
+<text x="962" y="226" font-size="12" fill="#666666">S1: k = 3, split over</text>
+<text x="962" y="243" font-size="12" fill="#666666">countries by past success</text>
+<text x="962" y="260" font-size="12" fill="#666666">S2: k = 2 per product</text>
+<line x1="892" y1="360" x2="946" y2="240" stroke="#8a8a8a" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="950" y="310" width="210" height="110" rx="8" fill="#f2f2f2" stroke="#d0d0d0"/>
+<text x="962" y="332" font-size="14" font-weight="700" fill="#191919">Output</text>
+<text x="962" y="352" font-size="12" fill="#666666">a list per country (S1)</text>
+<text x="962" y="369" font-size="12" fill="#666666">or per product (S2),</text>
+<text x="962" y="386" font-size="12" fill="#666666">checked three years later</text>
+<line x1="1055" y1="292" x2="1055" y2="306" stroke="#8a8a8a" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="20" y="490" width="1140" height="120" rx="10" fill="white" stroke="#2370cd" stroke-dasharray="6 4"/>
+<text x="36" y="516" font-size="15" fill="#2370cd" font-weight="700" text-anchor="start">Walk-forward (Chapter 2)</text>
+<text x="36" y="540" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Every year a new year of outcomes becomes known. The models are retrained on everything known so far (refit), or updated with</text>
+<text x="36" y="559" font-size="13" fill="#666666" font-weight="400" text-anchor="start">recent years weighted more (adaptive), and make a new three-year forecast. Weights, calibration and settings stay as chosen on the</text>
+<text x="36" y="578" font-size="13" fill="#666666" font-weight="400" text-anchor="start">validation years, so nothing is tuned on the years being checked. Frozen = trained once in 2014 and never updated (Chapter 1).</text>
+<path d="M 1055 422 C 1055 470, 1100 470, 1100 488" fill="none" stroke="#2370cd" stroke-width="1.8" marker-end="url(#arrow)"/>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiY2IyMjhlOC0yNTVhLTQ4YzgtYTlkNy1mNzE2N2E2OGIwODYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaDzhd9aFj0XPKnFr1KIse54AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo1OGViODViNS0wYzQ4LTQyNjMtYTZmZS0xMjA4NGNmMDc1OTdscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo4CH8EGlzmEVacmeS+maZvQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggBhZVoUyOK5ztn7tjRNViaX8PIe3v1fVdFtPCxlgN+ROkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHTnZA3nu2wZ6VsUEN9HC4UAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIJmEyGgrL9m8X+FMPMIp+OXE9XB59LL9XUni3hv0/ffvZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSCyZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmJjYjIyOGU4LTI1NWEtNDhjOC1hOWQ3LWY3MTY3YTY4YjA4Ni9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjk2MjE4NDU5LWI1YmUtNGM2ZC1iZDgxLWEyNmQ3YThlMDYxYnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAGFlWhTI4rnO2fu2NE1WJpfw8h7e/V9V0W08LGWA35E6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggnBzeNItQU4foeM2EP7RWJx0nWc94Xf4q6jBV8WWKlwKiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggoeT7b7MlLld6PUVgPZ5GNNVXuoW88hXbOmxCOoKbzVl0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQMDvOhUU7lI9NhimGwduhBdwAkSSMJILVpjSdzS/sy6KrptXfBN0+O9zF6zv/1Om6DATEnUN7Ci9WXqcD2//8pI=</c2pa:manifest></metadata></svg>
