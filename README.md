@@ -76,10 +76,11 @@ The report (`assignment.ipynb`, exported as `workbook.html`) tells the story in 
 | Step | Command (from the repository folder) | Time | Writes |
 |---|---|---|---|
 | Train everything | `..\_env_recommender_systems\Scripts\python.exe run_training.py` | ~35 min | `Data/results/`, `train-models.ipynb` with outputs |
-| Build the report | `..\_env_recommender_systems\Scripts\python.exe run_report.py` | ~1 min | `assignment.ipynb` with outputs, `workbook.html` |
+| Build the report | `..\_env_recommender_systems\Scripts\python.exe run_report.py` | ~2 min | `assignment.ipynb` with outputs, `workbook.html`, `workbook.pdf` |
 
 Both scripts can also be started with "Run Python File" in VS Code. They run the notebooks top to bottom in a fresh
-kernel and log every finished cell to `Data/results/run_log.txt`. The notebooks can still be run by hand (Restart, then
+kernel and log every finished cell to `Data/results/run_log.txt`. The PDF is printed from `workbook.html` by Microsoft
+Edge (or Chrome) without a window, on A4 landscape pages; the maps need an internet connection for their outlines. The notebooks can still be run by hand (Restart, then
 Run All). `main.py` alone runs the whole pipeline without a notebook. The first run builds the RCA panel and cuts the 30
 Section 2 products out of the ~12 GB of bilateral files (both cached in `Data/processed/`).
 
@@ -116,8 +117,8 @@ models_trade/             models built on the trade data (signals, BPR, combiner
 models_news/              features and models built on the external data (gravity, sanctions, agreements)
 main.py                   settings (ExperimentConfig, budget shares at the top) and the pipeline for both sections
 train-models.ipynb        runs the pipeline step by step
-assignment.ipynb          the report (one call into Lib/report.py per cell), exported to workbook.html
+assignment.ipynb          the report (one call into Lib/report.py per cell), exported to workbook.html and workbook.pdf
 model-documentation.ipynb formulas, implementation paths and sources of every model (for reading only)
 run_training.py           retrains everything (executes train-models.ipynb)
-run_report.py             builds the report and workbook.html
+run_report.py             builds the report, workbook.html and workbook.pdf
 ```
