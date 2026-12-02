@@ -658,6 +658,117 @@ def show_product_space_gallery(ctx: ReportContext, minimum_new_exports: int = 6,
         say(f"*Predicted, in order:* {predicted_text}.  \n*Appeared but not predicted:* {missed_text}.")
 
 
+LARGE_ECONOMIES = ("USA", "CHN")
+
+
+def large_economy_summary(ctx: ReportContext, label_years: Sequence[int] = (2019, 2024)) -> pd.DataFrame:
+    """Per large economy: share of world exports at each forecast date, what RCA >= 2 then demands, and the
+    predictions and new exports of the final model over all check years."""
+    forecasts = _chapter_rows(ctx.task1.forecasts[ctx.task1.forecasts["row_code"].isin(LARGE_ECONOMIES)], ctx, ctx.all_years)
+    happened, predicted = _as_bool(forecasts["happened"]), _as_bool(forecasts["predicted"])
+    totals = forecasts.assign(happened=happened, predicted=predicted).groupby("row_code")[["happened", "predicted"]].sum()
+    panel_years = list(ctx.panel.years)
+    rows = []
+    for country_code in LARGE_ECONOMIES:
+        country_index = list(ctx.panel.country_codes).index(country_code)
+        row = {"country_code": country_code, "country": ctx.name(country_code)}
+        for label_year in label_years:
+            origin = label_year - ctx.config.horizon_years
+            exports_in_origin = ctx.panel.export_values[panel_years.index(origin)]
+            # RCA >= 2  <=>  the country's share of world trade in the product >= 2 x its share of all world exports
+            row[f"world_share_{origin}"] = exports_in_origin[country_index].sum() / exports_in_origin.sum()
+        row["predictions"] = int(totals.loc[country_code, "predicted"]) if country_code in totals.index else 0
+        row["new_exports"] = int(totals.loc[country_code, "happened"]) if country_code in totals.index else 0
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def _show_country_forecasts(ctx: ReportContext, country_code: str, label_years: Sequence[int], layout: pd.DataFrame,
+                            edges: np.ndarray) -> None:
+    """One country's forecast in the product space for each check year (final model as it was used)."""
+    forecasts = _chapter_rows(ctx.task1.forecasts[ctx.task1.forecasts["row_code"] == country_code], ctx, label_years)
+    for label_year in label_years:
+        origin = label_year - ctx.config.horizon_years
+        rows = forecasts[forecasts["label_year"] == label_year]
+        happened, predicted = _as_bool(rows["happened"]), _as_bool(rows["predicted"])
+        predictions, new_exports, correct = int(predicted.sum()), int(happened.sum()), int((happened & predicted).sum())
+        model = "frozen model" if label_year in ctx.test_years else "model retrained every year"
+        outcome = (f"{correct} of {predictions} prediction{'' if predictions == 1 else 's'} came true" if predictions
+                   else "no predictions")
+        display(product_space_figure(
+            ctx, country_code, label_year, layout, edges,
+            f"{ctx.name(country_code)}: {outcome}, {new_exports} new export{'' if new_exports == 1 else 's'}",
+            f"forecast made in {origin} ({model}), checked in {label_year} · dark grey: exported competitively in "
+            f"{origin}"))
+
+
+def show_large_economies(ctx: ReportContext, label_years: Sequence[int] = (2019, 2024)) -> None:
+    """The United States and China in the product space for both forecast periods, for contrast with the gallery."""
+    reference_year = min(ctx.test_years) - ctx.config.horizon_years
+    layout, edges = _product_space(ctx, reference_year, 1.3)
+    for country_code in LARGE_ECONOMIES:
+        _show_country_forecasts(ctx, country_code, label_years, layout, edges)
+    summary = large_economy_summary(ctx, label_years)
+    origins = [label_year - ctx.config.horizon_years for label_year in label_years]
+    lines = ["| | " + " | ".join(f"Share of world exports, {origin}" for origin in origins)
+             + f" | RCA ≥ 2 in {origins[-1]} needs a world market share of at least"
+             f" | Predictions {ctx.all_years[0]}-{ctx.all_years[-1]}"
+             f" | New exports {ctx.all_years[0]}-{ctx.all_years[-1]} |",
+             "|---|" + "---:|" * (len(origins) + 3)]
+    for row in summary.itertuples():
+        shares = [getattr(row, f"world_share_{origin}") for origin in origins]
+        lines.append(f"| {row.country} | " + " | ".join(f"{share:.0%}" for share in shares)
+                     + f" | {2 * shares[-1]:.0%} | {row.predictions} | {row.new_exports} |")
+    say("\n".join(lines))
+
+
+def export_growth_sources(ctx: ReportContext, country_code: str, first_year: int, last_year: int,
+                          candidate_rca: float = 0.5, top: int = 5) -> dict:
+    """How much of a country's export growth came from products it already exported (RCA >= `candidate_rca`)
+    in `first_year`. Those products can never count as new exports, whatever happens to them later."""
+    years = list(ctx.panel.years)
+    country_index = list(ctx.panel.country_codes).index(country_code)
+    start = ctx.panel.export_values[years.index(first_year), country_index]
+    end = ctx.panel.export_values[years.index(last_year), country_index]
+    start_rca = ctx.panel.rca[years.index(first_year), country_index]
+    growth = end - start
+    names = ctx.product_metadata.set_index("product_code")["product_name"]
+    biggest = np.argsort(-growth)[:top]
+    return {
+        "first_year": first_year, "last_year": last_year, "start": float(start.sum()), "end": float(end.sum()),
+        "share_from_exported": float(growth[start_rca >= candidate_rca].sum() / growth.sum()),
+        "biggest": [(names.get(ctx.panel.product_codes[k], ctx.panel.product_codes[k]), float(growth[k]),
+                     float(start_rca[k])) for k in biggest],
+    }
+
+
+def country_forecast_totals(ctx: ReportContext, country_code: str) -> dict:
+    """Predictions, correct predictions and new exports of the final model over all check years."""
+    rows = _chapter_rows(ctx.task1.forecasts[ctx.task1.forecasts["row_code"] == country_code], ctx, ctx.all_years)
+    happened, predicted = _as_bool(rows["happened"]), _as_bool(rows["predicted"])
+    return {"predictions": int(predicted.sum()), "correct": int((happened & predicted).sum()),
+            "new_exports": int(happened.sum())}
+
+
+def show_vietnam(ctx: ReportContext, label_years: Sequence[int] = (2019, 2024)) -> None:
+    """Vietnam for both forecast periods, and where its export growth came from."""
+    reference_year = min(ctx.test_years) - ctx.config.horizon_years
+    layout, edges = _product_space(ctx, reference_year, 1.3)
+    _show_country_forecasts(ctx, "VNM", label_years, layout, edges)
+    first_origin = min(label_years) - ctx.config.horizon_years
+    growth = export_growth_sources(ctx, "VNM", first_origin, int(ctx.panel.years[-1]))
+    totals = country_forecast_totals(ctx, "VNM")
+    parts = [f"{name.lower()} (+${value / 1e9:.0f} billion, RCA {rca:.1f} in {growth['first_year']})"
+             for name, value, rca in growth["biggest"][:3]]
+    biggest = ", ".join(parts[:-1]) + " and " + parts[-1]
+    say(f"Vietnam's exports grew from ${growth['start'] / 1e9:.0f} billion in {growth['first_year']} to "
+        f"${growth['end'] / 1e9:.0f} billion in {growth['last_year']}, {growth['end'] / growth['start']:.1f} times as much. "
+        f"{growth['share_from_exported']:.0%} of that growth came from products it already exported with an RCA of at "
+        f"least 0.5 in {growth['first_year']}, led by {biggest}. In {ctx.all_years[0]}-{ctx.all_years[-1]} Vietnam added "
+        f"{totals['new_exports']} new exports by our definition, and {totals['correct']} of our {totals['predictions']} "
+        "predictions for it came true.")
+
+
 # ----- Chapter 1 and 2: new trade links -----
 
 
