@@ -1,4 +1,4 @@
-# Who will export what next, and to whom?
+# Predicting Market Diversification & Trade Network Evolution
 
 CSE 158/258 Assignment 2: export diversification and new trade partners as recommender problems.
 
